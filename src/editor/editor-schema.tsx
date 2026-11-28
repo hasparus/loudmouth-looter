@@ -43,9 +43,12 @@ export const MARK_TAGS = new Set([
 
 // A numbered list's first number. Markdown allows up to nine digits and
 // starts at 1 when no number is given, so 1 is stored as no attribute.
+export const LIST_START = /\d{1,9}/;
+const LIST_START_ATTRIBUTE = new RegExp(`^${LIST_START.source}$`);
+
 export function listStart(list: Element): number {
   const value = list.getAttribute("start") ?? "";
-  return /^\d{1,9}$/.test(value) ? Number(value) : 1;
+  return LIST_START_ATTRIBUTE.test(value) ? Number(value) : 1;
 }
 
 export function setListStart(list: Element, start: number) {

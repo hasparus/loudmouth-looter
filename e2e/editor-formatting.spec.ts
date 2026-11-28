@@ -193,6 +193,13 @@ test.describe("editor formatting", () => {
     await expect(editor.locator('ol[start="3"] > li')).toHaveCount(2);
   });
 
+  test("deleting back to a list marker leaves it as text", async ({ page }) => {
+    const editor = await setEditor(page, "<p>- x</p>");
+    await page.keyboard.press("Backspace");
+    await expect(editor.locator("li")).toHaveCount(0);
+    await expect(editor.locator("p")).toHaveText(/^-\s$/);
+  });
+
   test("a list marker typed before text takes the text along", async ({
     page,
   }) => {

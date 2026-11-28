@@ -11,7 +11,6 @@ import { CODE_LANGUAGE } from "./editor-sanitize";
 import {
   breaksWords,
   MAX_HEADING_LEVEL,
-  setListStart,
   TEXT_BLOCK_TAGS,
 } from "./editor-schema";
 import {
@@ -265,88 +264,11 @@ export function normalizeEmptyBlocks(root: HTMLElement) {
   }
 }
 
-// A Markdown list marker at the start of a line: `- `, `* `, `+ `, or a
-// number and a dot (`3. `), which also gives a new list its first number.
-const LIST_MARKER = /^(?:([-*+])|(\d{1,9})\.) /;
-
-interface ListMarker {
-  marker: string;
-  start: number;
-  tag: "OL" | "UL";
-}
-
-function readListMarker(text: string): ListMarker | null {
-  const match = LIST_MARKER.exec(text);
-  if (!match) return null;
-  return match[1]
-    ? { marker: match[0], start: 1, tag: "UL" }
-    : { marker: match[0], start: Number(match[2]), tag: "OL" };
-}
-
-function buildList({ start, tag }: ListMarker, ...items: HTMLElement[]) {
-  const list = document.createElement(tag.toLowerCase());
-  if (tag === "OL") setListStart(list, start);
-  list.append(...items);
-  return list;
-}
-
-// A list marker typed at the start of a paragraph turns it into a list item
-// as soon as the space lands. Text after the caret moves into the item. A
-// list of the same kind just above takes the item and keeps its own numbers,
-// as in Markdown.
-
-export function applyListShorthand(root: HTMLElement): UndoSnapshot | null {
-  const selection = globalThis.getSelection();
-  const caret = selection?.rangeCount ? selection.getRangeAt(0) : null;
-  if (!caret?.collapsed) return null;
-  const block = getCurrentBlock(root, caret.startContainer);
-  if (block?.tagName !== "P" || block.className) return null;
-
-  const head = document.createRange();
-  head.selectNodeContents(block);
-  head.setEnd(caret.startContainer, caret.startOffset);
-  const headText = normalizeEditableText(head.toString());
-  const marker = readListMarker(headText);
-  if (marker?.marker !== headText) return null;
-
-  const snapshot = captureSnapshot(root);
-  head.deleteContents();
-  const item = document.createElement("li");
-  moveChildrenInto(block, item);
-  if (!item.firstElementChild && !normalizeEditableText(item.textContent))
-    item.replaceChildren(document.createElement("br"));
-
-  const previous = block.previousElementSibling;
-  if (previous?.tagName === marker.tag) {
-    previous.append(item);
-    block.remove();
-  } else {
-    block.replaceWith(buildList(marker, item));
-  }
-  placeCaretAtStart(item);
-  return snapshot;
-}
-
 export function applyTaskShorthand(root: HTMLElement): UndoSnapshot | null {
   const block = getCurrentBlock(root);
   if (!block) return null;
 
   const text = normalizeEditableText(block.textContent);
-
-  if (block.tagName === "P") {
-    const match = /^[-*+] \[([ xX])\] $/.exec(text);
-    if (!match?.[1]) return null;
-
-    const snapshot = captureSnapshot(root);
-    const item = document.createElement("li");
-    item.className = "te-task";
-    item.append(buildToggleElement("square", match[1].toLowerCase() === "x"));
-    const list = document.createElement("ul");
-    list.append(item);
-    block.replaceWith(list);
-    setCaretAfterFirstChild(item);
-    return snapshot;
-  }
 
   if (block.tagName === "LI" && !block.classList.contains("te-task")) {
     const match = /^\[([ xX])\] /.exec(text);
@@ -518,23 +440,6 @@ export function handleEnter(root: HTMLElement) {
     heading.after(paragraph);
     if (hasAfter) placeCaretAtStart(paragraph);
     else placeCaretAtEnd(paragraph);
-    return true;
-  }
-
-  const listMarker = readListMarker(rawText);
-  if (block.tagName === "P" && listMarker) {
-    const firstItem = document.createElement("li");
-    firstItem.append(extractBeforeCaret(block, listMarker.marker));
-
-    const nextItem = document.createElement("li");
-    const hasAfter = block.hasChildNodes();
-    if (hasAfter) moveChildrenInto(block, nextItem);
-    else nextItem.innerHTML = "<br>";
-
-    block.replaceWith(buildList(listMarker, firstItem, nextItem));
-
-    if (hasAfter) placeCaretAtStart(nextItem);
-    else placeCaretAtEnd(nextItem);
     return true;
   }
 
