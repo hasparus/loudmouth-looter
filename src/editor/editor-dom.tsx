@@ -46,9 +46,14 @@ export const DEFAULT_HTML = [
   "<p><i>— Lord Dunsany, The King of Elfland's Daughter (1924)</i></p>",
 ].join("");
 
+// Browsers type a trailing space as a no-break space; both count as a space.
 function findPrefixTextNode(block: HTMLElement, prefix: string): Text | null {
   for (const child of block.childNodes) {
-    if (child instanceof Text && child.data.startsWith(prefix)) return child;
+    if (
+      child instanceof Text &&
+      child.data.replaceAll("\u00A0", " ").startsWith(prefix)
+    )
+      return child;
   }
   return null;
 }
@@ -265,21 +270,6 @@ export function applyTaskShorthand(root: HTMLElement): UndoSnapshot | null {
 
   const text = normalizeEditableText(block.textContent);
 
-  if (block.tagName === "P") {
-    const match = /^[-*+] \[([ xX])\] $/.exec(text);
-    if (!match?.[1]) return null;
-
-    const snapshot = captureSnapshot(root);
-    const item = document.createElement("li");
-    item.className = "te-task";
-    item.append(buildToggleElement("square", match[1].toLowerCase() === "x"));
-    const list = document.createElement("ul");
-    list.append(item);
-    block.replaceWith(list);
-    setCaretAfterFirstChild(item);
-    return snapshot;
-  }
-
   if (block.tagName === "LI" && !block.classList.contains("te-task")) {
     const match = /^\[([ xX])\] /.exec(text);
     if (!match?.[1]) return null;
@@ -450,26 +440,6 @@ export function handleEnter(root: HTMLElement) {
     heading.after(paragraph);
     if (hasAfter) placeCaretAtStart(paragraph);
     else placeCaretAtEnd(paragraph);
-    return true;
-  }
-
-  const bulletMatch = /^[-*+] /.exec(rawText);
-  const listMatch = bulletMatch ?? /^\d+\. /.exec(rawText);
-  if (block.tagName === "P" && listMatch) {
-    const firstItem = document.createElement("li");
-    firstItem.append(extractBeforeCaret(block, listMatch[0]));
-
-    const nextItem = document.createElement("li");
-    const hasAfter = block.hasChildNodes();
-    if (hasAfter) moveChildrenInto(block, nextItem);
-    else nextItem.innerHTML = "<br>";
-
-    const list = document.createElement(bulletMatch ? "ul" : "ol");
-    list.append(firstItem, nextItem);
-    block.replaceWith(list);
-
-    if (hasAfter) placeCaretAtStart(nextItem);
-    else placeCaretAtEnd(nextItem);
     return true;
   }
 

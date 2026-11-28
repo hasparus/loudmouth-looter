@@ -22,6 +22,10 @@ describe("markdownPasteHtml", () => {
     ],
     ["- one\n- two", "<ul><li>one</li><li>two</li></ul>"],
     ["1. one\n2. two", "<ol><li>one</li><li>two</li></ol>"],
+    [
+      "10. tenth\n11. eleventh",
+      '<ol start="10"><li>tenth</li><li>eleventh</li></ol>',
+    ],
     ["### Heading", "<h3>Heading</h3>"],
     ["> a quote", "<blockquote><p>a quote</p></blockquote>"],
     [
@@ -59,7 +63,6 @@ describe("markdownPasteHtml", () => {
     "#### too deep",
     "```js title=example\nconst a = 1;\n```",
     "- parent\n  - child",
-    "10. tenth\n11. eleventh",
     "[click](<java\tscript:alert(1)>)",
     "**bold**\n\n",
     " **bold**",

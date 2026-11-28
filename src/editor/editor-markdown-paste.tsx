@@ -21,11 +21,7 @@ function supported(node: Nodes): boolean {
     case "heading":
       return node.depth <= 3 && node.children.every(supported);
     case "list":
-      return (
-        !node.spread &&
-        (!node.ordered || node.start == null || node.start === 1) &&
-        node.children.every(supported)
-      );
+      return !node.spread && node.children.every(supported);
     case "listItem":
       return (
         !node.spread &&

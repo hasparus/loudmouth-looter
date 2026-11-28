@@ -17,9 +17,15 @@ import {
   liftOutOfQuote,
   trackBeforeCaret,
 } from "./editor-dom";
-import { inlineMarkdown } from "./editor-inline";
+import { inlineMarkdown, normalizeEditableText } from "./editor-inline";
 import { buildLink, linkableUrl } from "./editor-sanitize";
-import { HEADING_TAGS, MARK_TAGS, TEXT_BLOCK_TAGS } from "./editor-schema";
+import {
+  HEADING_TAGS,
+  LIST_START,
+  MARK_TAGS,
+  setListStart,
+  TEXT_BLOCK_TAGS,
+} from "./editor-schema";
 import {
   caretAfter,
   closestWithin,
@@ -420,19 +426,52 @@ export function toggleList(editor: HTMLElement, kind: ListKind): boolean {
   }
 
   if (!TEXT_BLOCK_TAGS.has(block.tagName)) return false;
-  withCaret(block, () => {
-    const item = retag(block, "li");
-    const previous = item.previousElementSibling;
-    if (previous?.tagName === listTag) {
-      previous.append(item);
-    } else {
-      const list = document.createElement(listTag.toLowerCase());
-      item.replaceWith(list);
-      list.append(item);
-    }
-    if (kind === "task") setTask(item, true);
-    return item;
-  });
+  withCaret(block, () => listify(block, kind, 1));
+  return true;
+}
+
+// `block` becomes an item of the list just above when that list is of the
+// same kind, as in Markdown. Otherwise it starts a new list at `start`.
+function listify(block: HTMLElement, kind: ListKind, start: number) {
+  const listTag = kind === "ol" ? "OL" : "UL";
+  const item = retag(block, "li");
+  const previous = item.previousElementSibling;
+  if (previous?.tagName === listTag) {
+    previous.append(item);
+  } else {
+    const list = document.createElement(listTag.toLowerCase());
+    if (kind === "ol") setListStart(list, start);
+    item.replaceWith(list);
+    list.append(item);
+  }
+  if (kind === "task") setTask(item, true);
+  return item;
+}
+
+// A Markdown list marker typed at the start of a paragraph: `- `, `* `, `+ `,
+// or a number and a dot, which also numbers a new list. The paragraph becomes
+// a list item as soon as the space lands; text after the caret goes along.
+const LIST_MARKER = new RegExp(`^(?:([-*+])|(${LIST_START.source})[.]) $`);
+
+export function applyListShorthand(editor: HTMLElement): boolean {
+  const range = editorRange(editor);
+  if (!range?.collapsed) return false;
+  const block = getCurrentBlock(editor, range.startContainer);
+  if (block?.tagName !== "P" || block.className) return false;
+
+  const head = document.createRange();
+  head.selectNodeContents(block);
+  head.setEnd(range.startContainer, range.startOffset);
+  const marker = LIST_MARKER.exec(normalizeEditableText(head.toString()));
+  // Only text may stand before the marker: an image there would be deleted.
+  if (!marker || head.cloneContents().querySelector("*")) return false;
+
+  head.deleteContents();
+  withCaret(block, () =>
+    marker[1]
+      ? listify(block, "ul", 1)
+      : listify(block, "ol", Number(marker[2])),
+  );
   return true;
 }
 

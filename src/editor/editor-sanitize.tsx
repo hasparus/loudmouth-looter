@@ -1,4 +1,10 @@
-import { FLOW_BLOCK_TAGS, MARK_TAGS, markTag } from "./editor-schema";
+import {
+  FLOW_BLOCK_TAGS,
+  listStart,
+  MARK_TAGS,
+  markTag,
+  setListStart,
+} from "./editor-schema";
 import { buildMoveElement, ownMoveParts } from "./move-dom";
 import {
   populateJsxElement,
@@ -274,6 +280,7 @@ function sanitizeInto(source: ParentNode, target: ParentNode) {
 
     if (ALLOWED_TAGS.has(tag)) {
       const el = document.createElement(tag.toLowerCase());
+      if (tag === "OL") setListStart(el, listStart(child));
       target.append(el);
       sanitizeInto(child, el);
       continue;

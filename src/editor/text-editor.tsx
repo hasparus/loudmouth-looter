@@ -12,6 +12,7 @@ import { buildTrackElement, type SlashCommand } from "./editor-atoms";
 import { literalContextAt, pasteLiteral } from "./editor-code-block";
 import {
   applyDashes,
+  applyListShorthand,
   commandForKey,
   type EditorCommand,
   isKeyRule,
@@ -79,6 +80,10 @@ function caretOf(selection: Selection | null): Caret {
 }
 
 const WORD_COUNT_DELAY_MS = 300;
+
+// Rewrites of the character just typed, each undone by Mod-Z as one step.
+const AUTOCORRECTS: Partial<Record<string, (editor: HTMLElement) => boolean>> =
+  { " ": applyListShorthand, "-": applyDashes };
 
 export function TextEditor() {
   let editorEl: HTMLDivElement | undefined;
@@ -293,11 +298,15 @@ export function TextEditor() {
     if (!editor) return;
     if (event.isComposing) return;
     let autocorrected: UndoSnapshot | null = null;
-    // Code is literal: no inline Markdown, no dashes.
+    // Code is literal: no inline Markdown, no autocorrects.
     if (!literalContextAt(editor)) {
-      if (event.inputType === "insertText" && event.data === "-") {
+      const autocorrect =
+        event.inputType === "insertText"
+          ? AUTOCORRECTS[event.data ?? ""]
+          : undefined;
+      if (autocorrect) {
         const snapshot = captureSnapshot(editor);
-        if (applyDashes(editor)) autocorrected = snapshot;
+        if (autocorrect(editor)) autocorrected = snapshot;
       }
       applyInlineTransform(editor);
     }

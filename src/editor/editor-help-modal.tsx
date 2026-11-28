@@ -180,6 +180,9 @@ export function EditorHelpModal() {
           </Section>
 
           <Section title="Blocks">
+            <Row code="/list">Bullet list</Row>
+            <Row code="/numbered">Numbered list</Row>
+            <Row code="/checklist">Checklist</Row>
             <Row code="/quote">Quote</Row>
             <Row code="/code">Code block</Row>
             <Row code="/divider">Divider</Row>
