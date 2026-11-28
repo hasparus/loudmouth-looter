@@ -165,6 +165,58 @@ test.describe("editor formatting", () => {
     await expect(editor.locator("p")).toHaveText("Item");
   });
 
+  test("list markers become lists as soon as the space is typed", async ({
+    page,
+  }) => {
+    const editor = await setEditor(page, "<p><br></p>");
+    await editor.pressSequentially("- ");
+    await expect(editor.locator("ul > li")).toHaveCount(1);
+    await editor.pressSequentially("one");
+    await expect(editor.locator("ul > li")).toHaveText("one");
+
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Enter");
+    await editor.pressSequentially("1. ");
+    await expect(editor.locator("ol > li")).toHaveCount(1);
+    await editor.pressSequentially("first");
+    await expect(editor.locator("ul + ol > li")).toHaveText("first");
+  });
+
+  test("a list marker typed before text takes the text along", async ({
+    page,
+  }) => {
+    const editor = await setEditor(page, "<p>Item</p>");
+    await caretToStartOf(editor, "p");
+    await editor.pressSequentially("* ");
+    await expect(editor.locator("ul > li")).toHaveText("Item");
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect(editor.locator("li")).toHaveCount(0);
+    await expect(editor.locator("p")).toHaveText(/^\*\sItem$/);
+  });
+
+  test("slash menu offers bullet, numbered and checklist lists", async ({
+    page,
+  }) => {
+    const editor = await setEditor(page, "<p><br></p>");
+    await editor.pressSequentially("/list");
+    await page.keyboard.press("Enter");
+    await editor.pressSequentially("bullet");
+    await expect(editor.locator("ul > li")).toHaveText("bullet");
+
+    await page.keyboard.press("ControlOrMeta+Enter");
+    await editor.pressSequentially("/numbered");
+    await page.keyboard.press("Enter");
+    await editor.pressSequentially("number");
+    await expect(editor.locator("ol > li")).toHaveText("number");
+
+    await page.keyboard.press("ControlOrMeta+Enter");
+    await editor.pressSequentially("/checklist");
+    await page.keyboard.press("Enter");
+    await editor.pressSequentially("task");
+    await expect(editor.locator("ul > li.te-task")).toHaveText("task");
+    await expect(editor.getByRole("checkbox")).toHaveCount(1);
+  });
+
   test("``` opens a code block; Enter twice on a blank line leaves it", async ({
     page,
   }) => {

@@ -18,6 +18,7 @@ import {
   runCommand,
 } from "./editor-commands";
 import {
+  applyListShorthand,
   applyTaskShorthand,
   captureSnapshot,
   countWords,
@@ -293,13 +294,14 @@ export function TextEditor() {
     if (!editor) return;
     if (event.isComposing) return;
     let autocorrected: UndoSnapshot | null = null;
-    // Code is literal: no inline Markdown, no dashes.
+    // Code is literal: no inline Markdown, no dashes, no list markers.
     if (!literalContextAt(editor)) {
       if (event.inputType === "insertText" && event.data === "-") {
         const snapshot = captureSnapshot(editor);
         if (applyDashes(editor)) autocorrected = snapshot;
       }
       applyInlineTransform(editor);
+      autocorrected = applyListShorthand(editor) ?? autocorrected;
     }
     pendingUndo = applyTaskShorthand(editor) ?? autocorrected;
     normalizeEmptyBlocks(editor);

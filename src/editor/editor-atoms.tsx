@@ -53,6 +53,24 @@ export const SLASH_COMMANDS: SlashCommand[] = [
     name: "move",
   },
   {
+    command: { kind: "list", list: "ul" },
+    description: "Bullet list",
+    kind: "block",
+    name: "list",
+  },
+  {
+    command: { kind: "list", list: "ol" },
+    description: "Numbered list",
+    kind: "block",
+    name: "numbered",
+  },
+  {
+    command: { kind: "list", list: "task" },
+    description: "Checklist",
+    kind: "block",
+    name: "checklist",
+  },
+  {
     command: { kind: "quote" },
     description: "Quote",
     kind: "block",

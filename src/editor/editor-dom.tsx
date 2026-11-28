@@ -46,9 +46,14 @@ export const DEFAULT_HTML = [
   "<p><i>— Lord Dunsany, The King of Elfland's Daughter (1924)</i></p>",
 ].join("");
 
+// Browsers type a trailing space as a no-break space; both count as a space.
 function findPrefixTextNode(block: HTMLElement, prefix: string): Text | null {
   for (const child of block.childNodes) {
-    if (child instanceof Text && child.data.startsWith(prefix)) return child;
+    if (
+      child instanceof Text &&
+      child.data.replaceAll("\u00A0", " ").startsWith(prefix)
+    )
+      return child;
   }
   return null;
 }
@@ -257,6 +262,45 @@ export function normalizeEmptyBlocks(root: HTMLElement) {
   for (const quote of root.querySelectorAll("blockquote")) {
     if (quote.childNodes.length === 0) quote.innerHTML = "<p><br></p>";
   }
+}
+
+// `- `, `* `, `+ ` or `1. ` typed at the start of a paragraph turns it into a
+// list item as soon as the space lands. Text after the caret moves into the
+// item. A list of the same kind just above takes the item, as in Markdown.
+const LIST_SHORTHAND = /^(?:([-*+])|\d{1,9}\.) $/;
+
+export function applyListShorthand(root: HTMLElement): UndoSnapshot | null {
+  const selection = globalThis.getSelection();
+  const caret = selection?.rangeCount ? selection.getRangeAt(0) : null;
+  if (!caret?.collapsed) return null;
+  const block = getCurrentBlock(root, caret.startContainer);
+  if (block?.tagName !== "P" || block.className) return null;
+
+  const head = document.createRange();
+  head.selectNodeContents(block);
+  head.setEnd(caret.startContainer, caret.startOffset);
+  const match = LIST_SHORTHAND.exec(normalizeEditableText(head.toString()));
+  if (!match) return null;
+
+  const snapshot = captureSnapshot(root);
+  head.deleteContents();
+  const tag = match[1] ? "UL" : "OL";
+  const item = document.createElement("li");
+  moveChildrenInto(block, item);
+  if (!item.firstElementChild && !normalizeEditableText(item.textContent))
+    item.replaceChildren(document.createElement("br"));
+
+  const previous = block.previousElementSibling;
+  if (previous?.tagName === tag) {
+    previous.append(item);
+    block.remove();
+  } else {
+    const list = document.createElement(tag.toLowerCase());
+    list.append(item);
+    block.replaceWith(list);
+  }
+  placeCaretAtStart(item);
+  return snapshot;
 }
 
 export function applyTaskShorthand(root: HTMLElement): UndoSnapshot | null {
