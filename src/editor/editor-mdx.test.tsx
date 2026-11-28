@@ -149,6 +149,9 @@ describe("prose blocks and marks round-trip", () => {
       "Use `npm i` and ~~pray~~.\n",
       "<p>Use <code>npm i</code> and <s>pray</s>.</p>",
     ],
+    ["1. one\n2. two\n", "<ol><li>one</li><li>two</li></ol>"],
+    ["0. zero\n1. one\n", '<ol start="0"><li>zero</li><li>one</li></ol>'],
+    ["7. seven\n8. eight\n", '<ol start="7"><li>seven</li><li>eight</li></ol>'],
   ])("%j", (mdx, html) => {
     expect(mdxToHtml(mdx)).toBe(html);
     expect(htmlToMdx(html)).toBe(mdx);

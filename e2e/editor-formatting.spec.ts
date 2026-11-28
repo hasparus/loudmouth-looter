@@ -182,6 +182,17 @@ test.describe("editor formatting", () => {
     await expect(editor.locator("ul + ol > li")).toHaveText("first");
   });
 
+  test("a numbered marker keeps its number as the list's start", async ({
+    page,
+  }) => {
+    const editor = await setEditor(page, "<p><br></p>");
+    await editor.pressSequentially("3. third");
+    await expect(editor.locator('ol[start="3"] > li')).toHaveText("third");
+    await page.keyboard.press("Enter");
+    await editor.pressSequentially("fourth");
+    await expect(editor.locator('ol[start="3"] > li')).toHaveCount(2);
+  });
+
   test("a list marker typed before text takes the text along", async ({
     page,
   }) => {

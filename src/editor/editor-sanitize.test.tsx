@@ -50,6 +50,23 @@ describe("sanitizeHtml", () => {
     );
   });
 
+  test("keeps a numbered list's start number, and only a valid one", () => {
+    expect(sanitizeHtml('<ol start="3"><li>c</li></ol>')).toBe(
+      '<ol start="3"><li>c</li></ol>',
+    );
+    expect(sanitizeHtml('<ol start="0"><li>z</li></ol>')).toBe(
+      '<ol start="0"><li>z</li></ol>',
+    );
+    for (const start of ["1", "-2", "x", "1e3", "1234567890"]) {
+      expect(sanitizeHtml(`<ol start="${start}"><li>a</li></ol>`)).toBe(
+        "<ol><li>a</li></ol>",
+      );
+    }
+    expect(sanitizeHtml('<ul start="3"><li>a</li></ul>')).toBe(
+      "<ul><li>a</li></ul>",
+    );
+  });
+
   test("drops an unsafe language label", () => {
     expect(sanitizeHtml('<pre data-lang="a&quot; onload=x">y</pre>')).toBe(
       "<pre>y</pre>",

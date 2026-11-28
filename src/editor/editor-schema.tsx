@@ -41,6 +41,18 @@ export const MARK_TAGS = new Set([
   ...Object.keys(MARK_ALIASES),
 ]);
 
+// A numbered list's first number. Markdown allows up to nine digits and
+// starts at 1 when no number is given, so 1 is stored as no attribute.
+export function listStart(list: Element): number {
+  const value = list.getAttribute("start") ?? "";
+  return /^\d{1,9}$/.test(value) ? Number(value) : 1;
+}
+
+export function setListStart(list: Element, start: number) {
+  if (start === 1) list.removeAttribute("start");
+  else list.setAttribute("start", String(start));
+}
+
 export function headingLevel(tag: string): 1 | 2 | 3 | null {
   if (!HEADING_TAGS.has(tag)) return null;
   return Number(tag.slice(1)) as 1 | 2 | 3;

@@ -28,7 +28,9 @@ import {
   headingLevel,
   headingTag,
   isFlowBlock,
+  listStart,
   markTag,
+  setListStart,
 } from "./editor-schema";
 import { normalizeEditableText } from "./editor-inline";
 import { buildMoveElement, ownMoveParts } from "./move-dom";
@@ -190,7 +192,13 @@ function listFrom(el: HTMLElement, ordered: boolean): List {
     if (li instanceof HTMLElement && li.tagName === "LI")
       children.push(listItemFrom(li));
   }
-  return { type: "list", children, ordered, spread: false };
+  return {
+    type: "list",
+    children,
+    ordered,
+    spread: false,
+    start: ordered ? listStart(el) : null,
+  };
 }
 
 function listItemFrom(li: HTMLElement): ListItem {
@@ -422,6 +430,7 @@ function salvageBlock(children: RootContent[]): HTMLElement | null {
 
 function listToDom(list: List): HTMLElement {
   const el = document.createElement(list.ordered ? "ol" : "ul");
+  if (list.ordered) setListStart(el, list.start ?? 1);
   for (const item of list.children) el.append(listItemToDom(item));
   return el;
 }
