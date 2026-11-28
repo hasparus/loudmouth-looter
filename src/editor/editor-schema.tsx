@@ -44,6 +44,7 @@ export const MARK_TAGS = new Set([
 // A numbered list's first number. Markdown allows up to nine digits and
 // starts at 1 when no number is given, so 1 is stored as no attribute.
 export const LIST_START = /\d{1,9}/;
+export const MAX_LIST_NUMBER = 999_999_999;
 const LIST_START_ATTRIBUTE = new RegExp(`^${LIST_START.source}$`);
 
 export function listStart(list: Element): number {

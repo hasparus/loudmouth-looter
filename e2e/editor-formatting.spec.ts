@@ -193,6 +193,18 @@ test.describe("editor formatting", () => {
     await expect(editor.locator('ol[start="3"] > li')).toHaveCount(2);
   });
 
+  test("a list marker after an image leaves the image alone", async ({
+    page,
+  }) => {
+    const editor = await setEditor(
+      page,
+      '<p><img src="/favicon.svg" alt=""></p>',
+    );
+    await editor.pressSequentially("- ");
+    await expect(editor.locator("img")).toHaveCount(1);
+    await expect(editor.locator("li")).toHaveCount(0);
+  });
+
   test("deleting back to a list marker leaves it as text", async ({ page }) => {
     const editor = await setEditor(page, "<p>- x</p>");
     await page.keyboard.press("Backspace");

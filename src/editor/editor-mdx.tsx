@@ -30,6 +30,7 @@ import {
   isFlowBlock,
   listStart,
   markTag,
+  MAX_LIST_NUMBER,
   setListStart,
 } from "./editor-schema";
 import { normalizeEditableText } from "./editor-inline";
@@ -197,7 +198,11 @@ function listFrom(el: HTMLElement, ordered: boolean): List {
     children,
     ordered,
     spread: false,
-    start: ordered ? listStart(el) : null,
+    // Markdown numbers each item up from the start. A number past nine
+    // digits is not a list marker, so the last item must stay within them.
+    start: ordered
+      ? Math.min(listStart(el), MAX_LIST_NUMBER + 1 - children.length)
+      : null,
   };
 }
 

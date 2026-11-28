@@ -157,6 +157,12 @@ describe("prose blocks and marks round-trip", () => {
     expect(htmlToMdx(html)).toBe(mdx);
   });
 
+  test("a numbered list's last number stays within nine digits", () => {
+    expect(htmlToMdx('<ol start="999999999"><li>a</li><li>b</li></ol>')).toBe(
+      "999999998. a\n999999999. b\n",
+    );
+  });
+
   test("a code block's trailing sentinel newline is dropped", () => {
     expect(htmlToMdx("<pre>x = 1\n</pre>")).toBe("```\nx = 1\n```\n");
   });

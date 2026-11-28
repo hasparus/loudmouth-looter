@@ -463,7 +463,8 @@ export function applyListShorthand(editor: HTMLElement): boolean {
   head.selectNodeContents(block);
   head.setEnd(range.startContainer, range.startOffset);
   const marker = LIST_MARKER.exec(normalizeEditableText(head.toString()));
-  if (!marker) return false;
+  // Only text may stand before the marker: an image there would be deleted.
+  if (!marker || head.cloneContents().querySelector("*")) return false;
 
   head.deleteContents();
   withCaret(block, () =>
