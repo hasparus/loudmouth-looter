@@ -51,8 +51,7 @@
 }
 
 .image-lightbox[data-motion]::backdrop {
-  transition: opacity var(--lightbox-duration, 340ms)
-    var(--lightbox-easing, ease-out);
+  transition: opacity var(--lightbox-duration) var(--lightbox-easing, ease-out);
 }
 
 .image-lightbox[data-motion]

@@ -19,7 +19,8 @@ interface ImageSelection {
 
 const IMAGE_FRAME =
   ".zaduma-prose-grid a[zaduma-image][data-image-original-width]";
-const MOTION_DURATION = 340;
+const OPEN_DURATION = 320;
+const CLOSE_DURATION = 300;
 const MOTION_EASING = "cubic-bezier(0.35, 0.6, 0.16, 1)";
 
 export function ImageLightbox() {
@@ -43,6 +44,8 @@ export function ImageLightbox() {
     | undefined;
   let backdropPress = false;
 
+  const motionDuration = () =>
+    phase() === "closing" ? CLOSE_DURATION : OPEN_DURATION;
   const reducedMotion = () =>
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -64,7 +67,7 @@ export function ImageLightbox() {
 
   async function animate(element: HTMLElement, frames: Keyframe[]) {
     const animation = element.animate(frames, {
-      duration: MOTION_DURATION,
+      duration: motionDuration(),
       easing: MOTION_EASING,
       fill: "both",
     });
@@ -101,7 +104,7 @@ export function ImageLightbox() {
     setFailed(decode.status === "rejected");
   }
 
-  function open(event: MouseEvent, image: ImageSelection) {
+  async function open(event: MouseEvent, image: ImageSelection) {
     if (
       event.button !== 0 ||
       event.metaKey ||
@@ -130,11 +133,12 @@ export function ImageLightbox() {
         ? animate(picture, [{ transform }, { transform: "none" }])
         : undefined;
     void loadOriginal(image, opening);
-    if (opening) {
-      void opening.then(() => {
-        if (activeImage() === image && phase() === "opening") setPhase();
-      });
-    } else setPhase();
+    if (!opening) {
+      setPhase();
+      return;
+    }
+    await opening;
+    if (activeImage() === image && phase() === "opening") setPhase();
   }
 
   function finishClose() {
@@ -269,7 +273,7 @@ export function ImageLightbox() {
           ?.querySelector("figcaption")
           ?.textContent?.trim() || thumbnail.alt;
       const image = { trigger, thumbnail, width, height, caption };
-      const onClick = (event: MouseEvent) => open(event, image);
+      const onClick = (event: MouseEvent) => void open(event, image);
       trigger.addEventListener("click", onClick);
       onCleanup(() => {
         trigger.removeEventListener("click", onClick);
@@ -297,7 +301,7 @@ export function ImageLightbox() {
       data-motion={animateViewer() || undefined}
       style={{
         "--lightbox-pull": `${pull()}px`,
-        "--lightbox-duration": `${MOTION_DURATION}ms`,
+        "--lightbox-duration": `${motionDuration()}ms`,
         "--lightbox-easing": MOTION_EASING,
       }}
       onCancel={(event) => {

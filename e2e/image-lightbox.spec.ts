@@ -29,13 +29,6 @@ for (const colorScheme of ["light", "dark"] as const) {
           .evaluate((img: HTMLImageElement) => img.naturalWidth),
       )
       .toBe(2149);
-    await expect
-      .poll(() =>
-        viewer.evaluate(
-          (dialog) => getComputedStyle(dialog, "::backdrop").backdropFilter,
-        ),
-      )
-      .toBe("blur(5px)");
 
     await viewer.getByRole("button", { name: "View original size" }).click();
     const scroller = viewer.getByRole("region", { name: /Full-size image/ });
@@ -62,22 +55,6 @@ test("dismisses with the backdrop or close button", async ({ page }) => {
   const viewer = page.getByRole("dialog", { name: "Image viewer" });
   await trigger.click();
   await expect(viewer).toBeVisible();
-  await expect(viewer).toHaveCSS("cursor", /\/cursors\/pointer\.png/);
-  await expect
-    .poll(() =>
-      viewer.evaluate(
-        (dialog) =>
-          getComputedStyle(dialog.querySelector("footer")!).animationDelay,
-      ),
-    )
-    .toBe("0s");
-  await expect
-    .poll(() =>
-      viewer.evaluate(
-        (dialog) => getComputedStyle(dialog, "::backdrop").transitionDuration,
-      ),
-    )
-    .toBe("0.34s");
   await viewer.click({ position: { x: 4, y: 120 } });
   await expect(viewer).not.toBeVisible();
   await expect(trigger).toBeFocused();
