@@ -20,7 +20,7 @@ interface ImageSelection {
 const IMAGE_FRAME =
   ".zaduma-prose-grid a[zaduma-image][data-image-original-width]";
 const OPEN_DURATION = 320;
-const CLOSE_DURATION = 300;
+const CLOSE_DURATION = 280;
 const MOTION_EASING = "cubic-bezier(0.35, 0.6, 0.16, 1)";
 
 export function ImageLightbox() {
