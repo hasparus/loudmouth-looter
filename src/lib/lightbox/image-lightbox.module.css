@@ -195,7 +195,7 @@
   .image-lightbox[open]:not([data-lifecycle="closing"])
     .image-lightbox-caption {
     animation: caption-in calc(var(--lightbox-duration) + 80ms)
-      var(--lightbox-easing) backwards;
+      var(--lightbox-easing) 50ms backwards;
   }
 }
 
