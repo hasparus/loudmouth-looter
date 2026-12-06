@@ -26,6 +26,8 @@ import { readFile } from "node:fs/promises";
 import { getPlaiceholder } from "plaiceholder";
 import sharp from "sharp";
 
+import { ImageLightbox } from "../lightbox/ImageLightbox";
+
 import "./Image.css";
 
 // No image needs to be wider than this.
@@ -36,6 +38,8 @@ export type Props = Omit<LocalImageProps, "src" | "height"> & {
   src: LocalImageProps["src"] | string;
   aspectRatio?: number | string;
   height?: number | string;
+  lightbox?: boolean;
+  caption?: string;
 };
 
 type Source =
@@ -52,6 +56,8 @@ const {
   alt = "",
   src: srcProp,
   aspectRatio: aspectRatioProp,
+  lightbox = false,
+  caption,
   ...props
 } = Astro.props as Props;
 
@@ -59,11 +65,13 @@ const source = await resolveSource(srcProp);
 
 let { width, height } = props;
 let aspectRatio = aspectRatioProp;
+let intrinsicSize: { width: number; height: number } | undefined;
 let placeholder: Awaited<ReturnType<typeof getPlaiceholder>>["css"] | null =
   null;
 
 if (source.optimize) {
   const { metadata, css } = await getPlaiceholder(source.bytes, { size: 10 });
+  intrinsicSize = { width: metadata.width, height: metadata.height };
   // A blurred placeholder would show through transparent pixels.
   const { isOpaque } = await sharp(source.bytes).stats();
   if (isOpaque) placeholder = css;
@@ -74,6 +82,7 @@ if (source.optimize) {
     height = Math.round(width / aspectRatio);
   }
 } else if (source.intrinsic) {
+  intrinsicSize = source.intrinsic;
   // Raw images can contain text or important details that shouldn't be cut
   // off, so they keep their own aspect ratio.
   const ratio = source.intrinsic.width / source.intrinsic.height;
@@ -97,6 +106,16 @@ const { src, attributes }: Pick<GetImageResult, "src" | "attributes"> =
       } as ImageTransform)
     : { src: source.src, attributes: {} };
 const { class: className, ...imgAttributes } = attributes;
+const originalSrc = source.optimize
+  ? typeof source.image === "string"
+    ? source.image
+    : source.image.src
+  : source.src;
+if (lightbox && !intrinsicSize) {
+  throw new Error(
+    "Lightbox images need intrinsic dimensions. Import the image or use a /content/ path.",
+  );
+}
 
 async function resolveSource(src: Props["src"]): Promise<Source> {
   const resolved = await src;
@@ -155,10 +174,29 @@ function readImported(image: ImageMetadata & { fsPath?: string }) {
       "inline-flex! w-full justify-center [&>img]:h-full [&>img]:object-contain",
   ]}
 >
-  <img
-    {...{ src, width, height, alt, loading, decoding, ...imgAttributes }}
-    class:list={["rounded-sm dark:opacity-80", className]}
-  />
+  {
+    lightbox && intrinsicSize ? (
+      <ImageLightbox
+        client:load
+        src={originalSrc}
+        previewSrc={src}
+        alt={alt ?? ""}
+        width={intrinsicSize.width}
+        height={intrinsicSize.height}
+        caption={caption}
+      >
+        <img
+          {...{ src, width, height, alt, loading, decoding, ...imgAttributes }}
+          class:list={["dark:opacity-80", className]}
+        />
+      </ImageLightbox>
+    ) : (
+      <img
+        {...{ src, width, height, alt, loading, decoding, ...imgAttributes }}
+        class:list={["dark:opacity-80", className]}
+      />
+    )
+  }
   {
     placeholder && (
       <span
