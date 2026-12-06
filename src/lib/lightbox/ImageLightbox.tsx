@@ -1,31 +1,33 @@
 import {
+  createEffect,
   createSignal,
   createUniqueId,
   type JSX,
   onCleanup,
-  onMount,
   Show,
+  untrack,
 } from "solid-js";
 
-import styles from "./image-lightbox.module.css";
+import viewerStyles from "./image-lightbox.css?inline";
 
-interface ImageSelection {
+export interface ImageOpenRequest {
   trigger: HTMLAnchorElement;
   thumbnail: HTMLImageElement;
   width: number;
   height: number;
   caption: string;
+  animate: boolean;
 }
 
-const IMAGE_FRAME =
-  ".zaduma-prose-grid a[zaduma-image][data-image-original-width]";
 const OPEN_DURATION = 320;
 const CLOSE_DURATION = 280;
 const MOTION_EASING = "cubic-bezier(0.35, 0.6, 0.16, 1)";
 
-export function ImageLightbox() {
+export function ImageLightbox(props: {
+  request: ImageOpenRequest | undefined;
+}) {
   const captionId = createUniqueId();
-  const [activeImage, setActiveImage] = createSignal<ImageSelection>();
+  const [activeImage, setActiveImage] = createSignal<ImageOpenRequest>();
   const [zoomed, setZoomed] = createSignal(false);
   const [loaded, setLoaded] = createSignal(false);
   const [failed, setFailed] = createSignal(false);
@@ -93,7 +95,7 @@ export function ImageLightbox() {
   }
 
   async function loadOriginal(
-    image: ImageSelection,
+    image: ImageOpenRequest,
     opening: Promise<void> | undefined,
   ) {
     const request = new Image();
@@ -104,19 +106,9 @@ export function ImageLightbox() {
     setFailed(decode.status === "rejected");
   }
 
-  async function open(event: MouseEvent, image: ImageSelection) {
-    if (
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey ||
-      !dialog
-    )
-      return;
-    event.preventDefault();
-    if (dialog.open) return;
-    setAnimateViewer(event.detail > 0 && !reducedMotion());
+  async function open(image: ImageOpenRequest) {
+    if (!dialog || dialog.open) return;
+    setAnimateViewer(image.animate && !reducedMotion());
     setPhase(animateViewer() ? "opening" : undefined);
     setZoomed(false);
     setPull(0);
@@ -260,32 +252,9 @@ export function ImageLightbox() {
     else setPull(0);
   };
 
-  onMount(() => {
-    for (const trigger of document.querySelectorAll<HTMLAnchorElement>(
-      IMAGE_FRAME,
-    )) {
-      const thumbnail = trigger.querySelector("img");
-      const width = Number(trigger.dataset.imageOriginalWidth);
-      const height = Number(trigger.dataset.imageOriginalHeight);
-      if (!thumbnail || !width || !height) continue;
-
-      trigger.setAttribute("aria-haspopup", "dialog");
-      trigger.setAttribute("aria-expanded", "false");
-      const caption =
-        trigger
-          .closest("figure")
-          ?.querySelector("figcaption")
-          ?.textContent?.trim() || thumbnail.alt;
-      const image = { trigger, thumbnail, width, height, caption };
-      const onClick = (event: MouseEvent) => void open(event, image);
-      trigger.addEventListener("click", onClick);
-      onCleanup(() => {
-        trigger.removeEventListener("click", onClick);
-        trigger.removeAttribute("aria-haspopup");
-        trigger.removeAttribute("aria-expanded");
-        delete trigger.dataset.imageGhost;
-      });
-    }
+  createEffect(() => {
+    const request = props.request;
+    if (request) untrack(() => void open(request));
   });
 
   onCleanup(() => {
@@ -296,161 +265,164 @@ export function ImageLightbox() {
   });
 
   return (
-    <dialog
-      class="cursor-pointer"
-      classList={{ [styles["image-lightbox"]!]: true }}
-      aria-label="Image viewer"
-      aria-describedby={captionId}
-      data-zoomed={zoomed() || undefined}
-      data-pulling={pull() > 0 || undefined}
-      data-lifecycle={phase()}
-      data-motion={animateViewer() || undefined}
-      style={{
-        "--lightbox-pull": `${pull()}px`,
-        "--lightbox-duration": `${motionDuration()}ms`,
-        "--lightbox-easing": MOTION_EASING,
-      }}
-      onCancel={(event) => {
-        event.preventDefault();
-        void close(true);
-      }}
-      onClose={() => {
-        if (!dialog?.open) finishClose();
-      }}
-      onKeyDown={onKeyDown}
-      onPointerDown={(event) => {
-        backdropPress =
-          event.button === 0 &&
-          (event.target === dialog || event.target === viewport);
-      }}
-      onPointerUp={(event) => {
-        if (
-          backdropPress &&
-          event.button === 0 &&
-          !drag &&
-          !pull() &&
-          (event.target === dialog || event.target === viewport)
-        )
-          void close();
-        backdropPress = false;
-      }}
-      ref={dialog}
-    >
-      <header class={styles["image-lightbox-toolbar"]}>
-        <a
-          class="cursor-pointer"
-          classList={{ [styles["image-lightbox-control"]!]: true }}
-          href={activeImage()?.trigger.href}
-          target="_blank"
-          rel="noreferrer"
-          aria-label="Open original image"
-          title="Open original image"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            aria-hidden="true"
-          >
-            <path d="M14 4h6v6M20 4l-9 9M10 4H4v16h16v-6" />
-          </svg>
-        </a>
-        <button
-          type="button"
-          class="cursor-pointer"
-          classList={{ [styles["image-lightbox-control"]!]: true }}
-          aria-label={zoomed() ? "Fit image to screen" : "View original size"}
-          aria-pressed={zoomed()}
-          title={zoomed() ? "Fit to screen (0)" : "Original size (+)"}
-          onClick={toggleZoom}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            aria-hidden="true"
-          >
-            <circle cx="10.5" cy="10.5" r="6.5" />
-            <path d="m16 16 5 5M7 10.5h7" />
-            <Show when={!zoomed()}>
-              <path d="M10.5 7v7" />
-            </Show>
-          </svg>
-        </button>
-        <button
-          type="button"
-          class="cursor-pointer"
-          classList={{ [styles["image-lightbox-control"]!]: true }}
-          aria-label="Close image viewer"
-          title="Close (Esc)"
-          onClick={() => void close()}
-          ref={closeButton}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            aria-hidden="true"
-          >
-            <path d="m6 6 12 12M6 18 18 6" />
-          </svg>
-        </button>
-      </header>
-      <div
-        class={styles["image-lightbox-viewport"]}
-        role="region"
-        aria-label={
-          zoomed()
-            ? "Full-size image; scroll or use arrow keys to pan"
-            : "Image"
-        }
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scroll region must be focusable for native arrow-key panning
-        tabIndex={zoomed() ? 0 : -1}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={() => {
-          drag = undefined;
-          setPull(0);
+    <>
+      <style>{viewerStyles}</style>
+      <dialog
+        class="cursor-pointer"
+        data-image-lightbox="dialog"
+        aria-label="Image viewer"
+        aria-describedby={captionId}
+        data-zoomed={zoomed() || undefined}
+        data-pulling={pull() > 0 || undefined}
+        data-lifecycle={phase()}
+        data-motion={animateViewer() || undefined}
+        style={{
+          "--lightbox-pull": `${pull()}px`,
+          "--lightbox-duration": `${motionDuration()}ms`,
+          "--lightbox-easing": MOTION_EASING,
         }}
-        ref={viewport}
+        onCancel={(event) => {
+          event.preventDefault();
+          void close(true);
+        }}
+        onClose={() => {
+          if (!dialog?.open) finishClose();
+        }}
+        onKeyDown={onKeyDown}
+        onPointerDown={(event) => {
+          backdropPress =
+            event.button === 0 &&
+            (event.target === dialog || event.target === viewport);
+        }}
+        onPointerUp={(event) => {
+          if (
+            backdropPress &&
+            event.button === 0 &&
+            !drag &&
+            !pull() &&
+            (event.target === dialog || event.target === viewport)
+          )
+            void close();
+          backdropPress = false;
+        }}
+        ref={dialog}
       >
-        <Show when={activeImage()} keyed>
-          {(image) => (
-            <div
-              class={styles["image-lightbox-picture"]}
-              style={{
-                "--lightbox-ratio": image.width / image.height,
-                "--lightbox-width": `${image.width}px`,
-              }}
-              ref={picture}
+        <header data-image-lightbox="toolbar">
+          <a
+            class="cursor-pointer"
+            data-image-lightbox="control"
+            href={activeImage()?.trigger.href}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Open original image"
+            title="Open original image"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              aria-hidden="true"
             >
-              <img
-                src={
-                  loaded()
-                    ? image.trigger.href
-                    : image.thumbnail.currentSrc || image.thumbnail.src
-                }
-                width={image.width}
-                height={image.height}
-                alt={image.thumbnail.alt}
-                draggable={false}
-              />
-            </div>
-          )}
-        </Show>
-      </div>
-      <footer class={styles["image-lightbox-caption"]} id={captionId}>
-        <p>{activeImage()?.caption}</p>
-        <Show when={failed()}>
-          <p role="status">
-            The full-size image couldn’t load. Showing the preview.
-          </p>
-        </Show>
-      </footer>
-    </dialog>
+              <path d="M14 4h6v6M20 4l-9 9M10 4H4v16h16v-6" />
+            </svg>
+          </a>
+          <button
+            type="button"
+            class="cursor-pointer"
+            data-image-lightbox="control"
+            aria-label={zoomed() ? "Fit image to screen" : "View original size"}
+            aria-pressed={zoomed()}
+            title={zoomed() ? "Fit to screen (0)" : "Original size (+)"}
+            onClick={toggleZoom}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              aria-hidden="true"
+            >
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path d="m16 16 5 5M7 10.5h7" />
+              <Show when={!zoomed()}>
+                <path d="M10.5 7v7" />
+              </Show>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="cursor-pointer"
+            data-image-lightbox="control"
+            aria-label="Close image viewer"
+            title="Close (Esc)"
+            onClick={() => void close()}
+            ref={closeButton}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              aria-hidden="true"
+            >
+              <path d="m6 6 12 12M6 18 18 6" />
+            </svg>
+          </button>
+        </header>
+        <div
+          data-image-lightbox="viewport"
+          role="region"
+          aria-label={
+            zoomed()
+              ? "Full-size image; scroll or use arrow keys to pan"
+              : "Image"
+          }
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scroll region must be focusable for native arrow-key panning
+          tabIndex={zoomed() ? 0 : -1}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={() => {
+            drag = undefined;
+            setPull(0);
+          }}
+          ref={viewport}
+        >
+          <Show when={activeImage()} keyed>
+            {(image) => (
+              <div
+                data-image-lightbox="picture"
+                style={{
+                  "--lightbox-ratio": image.width / image.height,
+                  "--lightbox-width": `${image.width}px`,
+                }}
+                ref={picture}
+              >
+                <img
+                  src={
+                    loaded()
+                      ? image.trigger.href
+                      : image.thumbnail.currentSrc || image.thumbnail.src
+                  }
+                  width={image.width}
+                  height={image.height}
+                  alt={image.thumbnail.alt}
+                  draggable={false}
+                />
+              </div>
+            )}
+          </Show>
+        </div>
+        <footer data-image-lightbox="caption" id={captionId}>
+          <p>{activeImage()?.caption}</p>
+          <Show when={failed()}>
+            <p role="status">
+              The full-size image couldn’t load. Showing the preview.
+            </p>
+          </Show>
+        </footer>
+      </dialog>
+    </>
   );
 }

@@ -1,7 +1,7 @@
 ---
 import type { MarkdownHeading, MDXInstance } from "astro";
 
-import { ImageLightbox } from "../lib/lightbox/ImageLightbox";
+import { ArticleImageLightbox } from "../lib/lightbox/ArticleImageLightbox";
 import { socialCardOf } from "../lib/ogImage";
 import { resolvePostImages } from "../lib/postImages";
 import PostTime from "../lib/PostTime.astro";
@@ -69,6 +69,6 @@ const postSchema = blogPostingSchema({
     {img && <Image alt="" src={img} format="webp" width={774} height={387} />}
     <slot />
   </div>
-  <ImageLightbox client:load />
+  <ArticleImageLightbox client:load />
   <TableOfContents headings={headings} />
 </BaseLayout>
