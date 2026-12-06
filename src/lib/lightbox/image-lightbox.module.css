@@ -193,8 +193,8 @@
 
   .image-lightbox[open]:not([data-lifecycle="closing"])
     .image-lightbox-caption {
-    animation: chrome-in calc(var(--lightbox-duration) + 80ms)
-      var(--lightbox-easing) 100ms backwards;
+    animation: chrome-in calc(var(--lightbox-duration) + 100ms)
+      var(--lightbox-easing) 110ms backwards;
   }
 }
 
