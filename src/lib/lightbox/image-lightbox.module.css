@@ -189,7 +189,7 @@
   .image-lightbox[open][data-motion]:not([data-lifecycle="closing"])
     .image-lightbox-toolbar {
     transition: opacity calc(var(--lightbox-duration) + 30ms)
-      var(--lightbox-easing) 247ms;
+      var(--lightbox-easing) 300ms;
   }
 
   .image-lightbox[open]:not([data-lifecycle="closing"])
