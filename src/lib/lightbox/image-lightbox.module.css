@@ -175,6 +175,12 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .image-lightbox[open][data-motion]:not([data-lifecycle="closing"])
+    .image-lightbox-toolbar {
+    transition: opacity calc(var(--lightbox-duration) + 30ms)
+      var(--lightbox-easing) 30ms;
+  }
+
   .image-lightbox[open]:not([data-lifecycle="closing"])
     .image-lightbox-caption {
     animation: caption-in calc(var(--lightbox-duration) + 30ms)
