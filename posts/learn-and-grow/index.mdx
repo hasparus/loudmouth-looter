@@ -13,14 +13,13 @@ stories heroes change, and their personal growth drives the story.
 
 <aside>
 
-\*In Poland we call bicycles "Rover”, because of the company name written on the
-bike frame. Same company made Land Rover cars. We also called running shoes
-“adidasy”.
+\*In my home country we call bicycles “Rover”, because of the company name
+written on the bike frame. The same company later made Land Rover cars. We also
+called running shoes “adidasy” before they became the default shoes.
 
 </aside>
 
-There’s a huge missed opportunity in _how_ we mechanically represent this
-growth.
+There’s a huge missed opportunity in _how_ we mechanically portray this growth.
 
 The medium is infinite and malleable, and we treat it like it’s a video game.
 
@@ -46,11 +45,24 @@ are available. Get beaten by a werewolf, vampire or radioactive spider, and
 a&nbsp;compendium class of monstrous moves opens up. Events of the game create
 new mechanics.
 
+<aside className="prior-art" aria-label="prior art">
+<div>
+
+It’s not a new idea. Vincent Baker wrote about custom moves in the “Advanced
+Fuckery” chapter in _Apocalypse World_ in 2010 and later in his
+[Custom Advancement](https://lumpley.games/2022/05/28/apocalypse-world-custom-advancement/)
+post in 2022. D&amp;D GMs have been homebrewing custom classes and feats for
+ages.
+
+Yet it’s woefully underused, and uncommon as a default way of character growth.
+
+</div>
+</aside>
+
 **Learn and Grow** is a PbTA move that handles this. When something happens that
-could change your character, you talk to the GM about what move fits. Most times
-you'll buy it out immediately. Other times, you'll get steps or a small project:
-training, a ritual, some downtime. Your character evolves through what they go
-through.
+could change your character, you talk to the GM about what move fits. Sometimes
+it unlocks immediately. Sometimes there are steps: training, a ritual, time.
+Your character is becoming someone through what they go through.
 
 <Move isBaseMove>
 
@@ -117,11 +129,11 @@ Each XP trigger shapes play and incentivizes some behavior. For example: XP for
 praising something another PC did incentivizes paying attention to other
 players' scenes. A must have IMHO, and very common in good games.
 
-Blades in the Dark awards XP in an elegant manner:
+Blades in the Dark awards XP really well:
 
 - You mark 1 XP on a track of an attribute you just used in a **desperate action
-  roll**.
-- You gain 1 XP when you train during downtime.
+  roll**. **Diegetic!**
+- You gain 1 XP when you train during downtime. **Also diegetic!**
 - And you get up to 3 XP at the end of the session based on your playbook
   specific XP trigger, beliefs, drives and heritage, and your vice or traumas
   causing you trouble.
@@ -147,6 +159,17 @@ Sounds enticing, but
 
 We’d risk it becoming Grindset The Game. I don’t know if I’d love playing it.
 
+<aside className="prior-art" aria-label="prior art">
+<div>
+
+After writing this I realized that the
+[growth system from Cairn 2e](https://cairnrpg.com/second-edition/wardens-guide/growth/)
+is fully diegetic and dispenses with XP. Yochai is smarter than me so it might
+work way better than I expect.
+
+</div>
+</aside>
+
 I’ll keep my XP triggers as a safety valve. I’m thinking about updating them to
 incentivize short-term and measurable character goals, but that’s for another
 post.
@@ -157,3 +180,58 @@ I’d love to end it in a YouTuber fashion, but I don’t have a like button her
 
 [Click here to **grow** my follower count on Bluesky](https://bsky.app/profile/haspar.us)
 so we can **learn** from each other.
+
+<aside className="prior-art" aria-label="prior art">
+<div>
+
+[Harpoon Cannon wrote](https://aryxymaraki.blogspot.com/2024/01/diegetic-character-advancement.html)
+about different types of diegetic improvement, their pros and cons and how your
+character sheet becomes a reminder of your story. Great post to read after this.
+
+</div>
+</aside>
+
+<style id="learn-and-grow-prior-art">{`
+  .zaduma-prose-grid > aside.prior-art {
+    display: block;
+    margin-block: 0.75rem;
+    font-family: var(--font-text);
+
+    &::before {
+      content: none;
+    }
+
+    &,
+    & p {
+      font-size: 1rem;
+      line-height: 1.4;
+    }
+
+    & > div {
+      position: relative;
+      border: 1px solid light-dark(var(--color-neu-400), var(--color-neu-600));
+      padding: 0.75rem 1rem;
+
+      & > :not(:last-child) {
+        margin-bottom: var(--block-mb);
+      }
+    }
+
+    & > div::before {
+      content: "prior art";
+      position: absolute;
+      inset-block-end: 0;
+      inset-inline-end: 0.75rem;
+      transform: translateY(50%);
+      border: 0;
+      padding: calc(0.125rem + 1px) 0.5rem calc(0.125rem + 3px);
+      background: light-dark(var(--color-neu-400), var(--color-neu-600));
+      color: inherit;
+      font-size: 0.875rem;
+      font-variant-caps: all-small-caps;
+      letter-spacing: 0.04em;
+      line-height: 1.5;
+      text-box: trim-both cap alphabetic;
+    }
+  }
+`}</style>
