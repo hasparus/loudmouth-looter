@@ -7,9 +7,6 @@ og:
   image: ./og-image.jpg
 ---
 
-import PostImage from "../../src/lib/prose/Image.astro";
-import gnasherCharacterSheet from "./gnasher-character-sheet.webp";
-
 Roleplaying games, or as the internet likes to call them, D&amp;D\*, often
 contain characters who change and grow in some way. In most western stories,
 heroes change. Their personal growth of heroes drives the story.
@@ -90,11 +87,8 @@ mechanics.
 
 <aside className="before:border-none!">
   <figure>
-    <PostImage
-      src={gnasherCharacterSheet}
-      alt="Character sheet of one of our PCs, dethroned goblin king, Gnasher the Wise"
-      lightbox
-    />
+    ![Character sheet of one of our PCs, dethroned goblin king, Gnasher the
+    Wise](./gnasher-character-sheet.webp)
     <figcaption className="text-base!">
       Diegetic & classless growth allowed my players to do weird stuff like
       taking over an NPC. This green dude became one of the most memorable PCs

@@ -62,6 +62,22 @@ test("dismisses with the backdrop or close button", async ({ page }) => {
   const viewer = page.getByRole("dialog", { name: "Image viewer" });
   await trigger.click();
   await expect(viewer).toBeVisible();
+  await expect(viewer).toHaveCSS("cursor", /\/cursors\/pointer\.png/);
+  await expect
+    .poll(() =>
+      viewer.evaluate(
+        (dialog) =>
+          getComputedStyle(dialog.querySelector("footer")!).animationDelay,
+      ),
+    )
+    .toBe("0s");
+  await expect
+    .poll(() =>
+      viewer.evaluate(
+        (dialog) => getComputedStyle(dialog, "::backdrop").transitionDuration,
+      ),
+    )
+    .toBe("0.34s");
   await viewer.click({ position: { x: 4, y: 120 } });
   await expect(viewer).not.toBeVisible();
   await expect(trigger).toBeFocused();
@@ -86,20 +102,25 @@ test.describe("Touch dismissal", () => {
       y: Math.round(box.y + box.height / 3),
     };
     const session = await page.context().newCDPSession(page);
-    await session.send("Input.dispatchTouchEvent", {
-      type: "touchStart",
-      touchPoints: [touch],
-    });
-    for (const distance of [25, 50, 80, 120]) {
+    async function pull(distances: number[]) {
       await session.send("Input.dispatchTouchEvent", {
-        type: "touchMove",
-        touchPoints: [{ x: touch.x, y: touch.y + distance }],
+        type: "touchStart",
+        touchPoints: [touch],
+      });
+      for (const distance of distances) {
+        await session.send("Input.dispatchTouchEvent", {
+          type: "touchMove",
+          touchPoints: [{ x: touch.x, y: touch.y + distance }],
+        });
+      }
+      await session.send("Input.dispatchTouchEvent", {
+        type: "touchEnd",
+        touchPoints: [],
       });
     }
-    await session.send("Input.dispatchTouchEvent", {
-      type: "touchEnd",
-      touchPoints: [],
-    });
+    await pull([25, 50, 80, 120, 0]);
+    await expect(viewer).toBeVisible();
+    await pull([25, 50, 80, 120]);
     await expect(viewer).not.toBeVisible();
     await expect(trigger).toBeFocused();
   });
@@ -108,9 +129,16 @@ test.describe("Touch dismissal", () => {
 test.describe("Without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("links to the original", async ({ page }) => {
+  test("links to the full-size image without hydration", async ({ page }) => {
     await page.goto("/learn-and-grow/");
     await page.getByRole("link", { name: sheet }).click();
     await expect(page).toHaveURL(/gnasher-character-sheet.*\.webp/);
+    await expect
+      .poll(() =>
+        page
+          .getByRole("img")
+          .evaluate((img: HTMLImageElement) => img.naturalWidth),
+      )
+      .toBe(2149);
   });
 });
