@@ -1,7 +1,7 @@
 @reference "../../global-styles/base.css";
 
 .Paragraph {
-  @apply max-w-prose;
+  @apply max-w-prose text-pretty;
 
   line-height: 1.52;
   text-overflow: ellipsis;
