@@ -177,8 +177,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .image-lightbox[open]:not([data-lifecycle="closing"])
     .image-lightbox-caption {
-    animation: caption-in var(--lightbox-duration) var(--lightbox-easing)
-      backwards;
+    animation: caption-in calc(var(--lightbox-duration) + 30ms)
+      var(--lightbox-easing) backwards;
   }
 }
 
