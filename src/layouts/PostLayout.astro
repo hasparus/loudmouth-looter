@@ -61,7 +61,9 @@ const postSchema = blogPostingSchema({
         }
         <PostTime date={date} />
       </div>
-      <h1 class="mt-2 font-serif text-3xl font-bold">{frontmatter.title}</h1>
+      <h1 class="mt-2 font-serif text-3xl font-bold text-balance">
+        {frontmatter.title}
+      </h1>
     </header>
     {img && <Image alt="" src={img} format="webp" width={774} height={387} />}
     <slot />
