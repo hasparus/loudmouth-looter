@@ -188,7 +188,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .image-lightbox[open][data-motion]:not([data-lifecycle="closing"])
     .image-lightbox-toolbar {
-    transition: opacity calc(var(--lightbox-duration) + 130ms)
+    transition: opacity calc(var(--lightbox-duration) + 100ms)
       var(--lightbox-easing) 300ms;
   }
 
