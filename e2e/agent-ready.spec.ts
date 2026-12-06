@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { SITE_BLURB, SITE_NAME } from "../src/lib/siteMeta";
+
 test.describe("agent-ready endpoints", () => {
   test("/robots.txt allows AI bots and links to sitemap", async ({
     request,
@@ -41,6 +43,63 @@ test.describe("agent-ready endpoints", () => {
     const body = await res.text();
     expect(body).toContain("<sitemapindex");
     expect(body).toMatch(/<loc>[^<]+sitemap-\d+\.xml<\/loc>/);
+  });
+
+  test("/rss.xml uses site metadata and canonical URLs from the build", async ({
+    page,
+    request,
+  }) => {
+    const [rssResponse, sitemapResponse] = await Promise.all([
+      request.get("/rss.xml"),
+      request.get("/sitemap-index.xml"),
+    ]);
+    expect(rssResponse.status()).toBe(200);
+    expect(sitemapResponse.status()).toBe(200);
+
+    const feed = await page.evaluate(
+      ({ rssXml, sitemapXml }) => {
+        const parser = new DOMParser();
+        const rss = parser.parseFromString(rssXml, "application/xml");
+        const sitemap = parser.parseFromString(sitemapXml, "application/xml");
+        return {
+          rssError: rss.querySelector("parsererror")?.textContent ?? null,
+          sitemapError:
+            sitemap.querySelector("parsererror")?.textContent ?? null,
+          sitemapUrl: sitemap.querySelector("loc")?.textContent ?? "",
+          title: rss.querySelector("channel > title")?.textContent ?? "",
+          description:
+            rss.querySelector("channel > description")?.textContent ?? "",
+          link: rss.querySelector("channel > link")?.textContent ?? "",
+          items: Array.from(rss.querySelectorAll("channel > item"), (item) => ({
+            link: item.querySelector("link")?.textContent ?? "",
+            guid: item.querySelector("guid")?.textContent ?? "",
+          })),
+        };
+      },
+      {
+        rssXml: await rssResponse.text(),
+        sitemapXml: await sitemapResponse.text(),
+      },
+    );
+
+    expect(feed.rssError).toBeNull();
+    expect(feed.sitemapError).toBeNull();
+    expect(feed.title.trim()).not.toBe("");
+    expect(feed.description.trim()).not.toBe("");
+    expect(feed.title).toBe(SITE_NAME);
+    expect(feed.description).toBe(SITE_BLURB);
+
+    const siteOrigin = new URL(feed.sitemapUrl).origin;
+    expect(feed.link).toBe(`${siteOrigin}/`);
+    expect(feed.items.length).toBeGreaterThan(0);
+    for (const item of feed.items) {
+      expect(new URL(item.link).origin).toBe(siteOrigin);
+      expect(new URL(item.guid).origin).toBe(siteOrigin);
+      expect(item.guid).toBe(item.link);
+    }
+    expect(
+      feed.items.map((item) => new URL(item.link).pathname.replace(/\/$/, "")),
+    ).toContain("/why-dragon");
   });
 
   test("/llms.txt lists posts in the expected shape", async ({ request }) => {
