@@ -8,6 +8,19 @@
   text-decoration: none;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  :global(.zaduma-prose-grid a[data-image-ghost]) {
+    transition:
+      opacity 180ms ease-out,
+      filter 180ms ease-out;
+  }
+}
+
+:global(.zaduma-prose-grid a[data-image-ghost="faded"]) {
+  opacity: 0.55;
+  filter: saturate(0.4);
+}
+
 :global(.zaduma-prose-grid a[data-image-original-width]:focus-visible),
 .image-lightbox-control:focus-visible,
 .image-lightbox-viewport:focus-visible {
@@ -29,7 +42,6 @@
   overscroll-behavior: contain;
   background: transparent;
   color: light-dark(var(--color-neu-900), var(--color-neu-100));
-  @apply cursor-pointer;
   font-family: var(--font-text);
   font-size: 1.125rem;
   line-height: 1.4;
@@ -97,7 +109,6 @@
   border: 0;
   background: transparent;
   color: light-dark(var(--color-neu-600), var(--color-neu-300));
-  @apply cursor-pointer;
   text-decoration: none;
   transition:
     background-color 150ms ease-out,
@@ -178,12 +189,12 @@
   .image-lightbox[open][data-motion]:not([data-lifecycle="closing"])
     .image-lightbox-toolbar {
     transition: opacity calc(var(--lightbox-duration) + 30ms)
-      var(--lightbox-easing) 30ms;
+      var(--lightbox-easing) 80ms;
   }
 
   .image-lightbox[open]:not([data-lifecycle="closing"])
     .image-lightbox-caption {
-    animation: caption-in calc(var(--lightbox-duration) + 30ms)
+    animation: caption-in calc(var(--lightbox-duration) + 80ms)
       var(--lightbox-easing) backwards;
   }
 }

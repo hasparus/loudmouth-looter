@@ -125,6 +125,7 @@ export function ImageLightbox() {
     lockScroll();
     setActiveImage(image);
     image.trigger.setAttribute("aria-expanded", "true");
+    image.trigger.dataset.imageGhost = "faded";
     dialog.showModal();
     closeButton?.focus({ preventScroll: true });
     const transform = animateViewer() ? thumbnailTransform() : undefined;
@@ -145,6 +146,7 @@ export function ImageLightbox() {
     const image = activeImage();
     if (!image) return;
     stopMotion();
+    delete image.trigger.dataset.imageGhost;
     dialog?.close();
     setActiveImage();
     setZoomed(false);
@@ -158,13 +160,15 @@ export function ImageLightbox() {
   }
 
   async function close(immediate = false) {
-    if (!dialog?.open || phase() === "closing") return;
+    const image = activeImage();
+    if (!image || !dialog?.open || phase() === "closing") return;
     const shouldAnimate = !immediate && animateViewer() && !reducedMotion();
     const from =
       shouldAnimate && picture ? getComputedStyle(picture).transform : "none";
     setPhase("closing");
     stopMotion();
     if (shouldAnimate && picture) {
+      image.trigger.dataset.imageGhost = "restoring";
       const to = !zoomed() && !pull() ? thumbnailTransform() : undefined;
       await animate(
         picture,
@@ -279,6 +283,7 @@ export function ImageLightbox() {
         trigger.removeEventListener("click", onClick);
         trigger.removeAttribute("aria-haspopup");
         trigger.removeAttribute("aria-expanded");
+        delete trigger.dataset.imageGhost;
       });
     }
   });
@@ -292,7 +297,8 @@ export function ImageLightbox() {
 
   return (
     <dialog
-      class={styles["image-lightbox"]}
+      class="cursor-pointer"
+      classList={{ [styles["image-lightbox"]!]: true }}
       aria-label="Image viewer"
       aria-describedby={captionId}
       data-zoomed={zoomed() || undefined}
@@ -332,7 +338,8 @@ export function ImageLightbox() {
     >
       <header class={styles["image-lightbox-toolbar"]}>
         <a
-          class={styles["image-lightbox-control"]}
+          class="cursor-pointer"
+          classList={{ [styles["image-lightbox-control"]!]: true }}
           href={activeImage()?.trigger.href}
           target="_blank"
           rel="noreferrer"
@@ -351,7 +358,8 @@ export function ImageLightbox() {
         </a>
         <button
           type="button"
-          class={styles["image-lightbox-control"]}
+          class="cursor-pointer"
+          classList={{ [styles["image-lightbox-control"]!]: true }}
           aria-label={zoomed() ? "Fit image to screen" : "View original size"}
           aria-pressed={zoomed()}
           title={zoomed() ? "Fit to screen (0)" : "Original size (+)"}
@@ -373,7 +381,8 @@ export function ImageLightbox() {
         </button>
         <button
           type="button"
-          class={styles["image-lightbox-control"]}
+          class="cursor-pointer"
+          classList={{ [styles["image-lightbox-control"]!]: true }}
           aria-label="Close image viewer"
           title="Close (Esc)"
           onClick={() => void close()}
