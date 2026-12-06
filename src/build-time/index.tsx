@@ -6,11 +6,13 @@ import type { Pluggable } from "unified";
 import { titleCase } from "../lib/titleCase";
 
 import { derivedTitleAndDatePlugin } from "./derivedTitleAndDatePlugin";
+import { markLinkedImagesPlugin } from "./markLinkedImagesPlugin";
 import { moveCardPlugin } from "./moveCardPlugin";
 import {
   readingTimePlugin,
   remarkMdxReadingTimePlugin,
 } from "./readingTimePlugin";
+import { unwrapFigcaptionPlugin } from "./unwrapFigcaptionPlugin";
 import { urlOutsideOfPagesDirPlugin } from "./urlOutsideOfPagesDirPlugin";
 import { xeetPlugin } from "./xeetPlugin";
 
@@ -36,7 +38,10 @@ export const remarkPlugins = (projectDir: string): RemarkPlugins => {
   ) as RemarkPlugins;
 };
 
-export const rehypePlugins: RehypePlugins = [];
+export const rehypePlugins: RehypePlugins = [
+  unwrapFigcaptionPlugin,
+  markLinkedImagesPlugin,
+];
 
 /**
  * Adds autocomplete and typechecking to plugin tuples.

@@ -6,6 +6,7 @@
 import "./write-music.css";
 
 const HUES = [60, 60, 60, 300, 300, 0, 0, 120, 120, 120, 120, 120, 120, 180];
+const HIGHLIGHT_NAMES = new Set(HUES.map(highlightName));
 
 const BLOCK_ELEMENTS = "p, li, h1, h2";
 const BLOCKS = `:is(.zaduma-prose, [contenteditable]) :is(${BLOCK_ELEMENTS})`;
@@ -64,7 +65,7 @@ export function hueFor(words: number): number {
   return HUES[Math.min(words, HUES.length - 1)]!;
 }
 
-let lit = false;
+let restoreRegistryClear: (() => void) | undefined;
 let repaint: number | undefined;
 
 export function toggleWriteMusic(): void {
@@ -75,15 +76,16 @@ export function toggleWriteMusic(): void {
   }
 
   clear();
-  if (lit) {
-    lit = false;
+  if (restoreRegistryClear) {
+    restoreRegistryClear();
+    restoreRegistryClear = undefined;
     document.removeEventListener("input", schedule);
     document.removeEventListener("paste", schedule);
     return;
   }
 
   paint();
-  lit = true;
+  restoreRegistryClear = protectFromCursorPartyClear();
   document.addEventListener("input", schedule);
   document.addEventListener("paste", schedule);
 }
@@ -99,7 +101,23 @@ function schedule(): void {
 
 function clear(): void {
   clearTimeout(repaint);
-  for (const hue of new Set(HUES)) CSS.highlights.delete(highlightName(hue));
+  for (const name of HIGHLIGHT_NAMES) CSS.highlights.delete(name);
+}
+
+function protectFromCursorPartyClear(): () => void {
+  const registry = CSS.highlights;
+  const original = Object.getOwnPropertyDescriptor(registry, "clear");
+  const clearOthers = () => {
+    for (const name of registry.keys()) {
+      if (!HIGHLIGHT_NAMES.has(name)) registry.delete(name);
+    }
+  };
+  registry.clear = clearOthers;
+  return () => {
+    if (registry.clear !== clearOthers) return;
+    if (original) Object.defineProperty(registry, "clear", original);
+    else Reflect.deleteProperty(registry, "clear");
+  };
 }
 
 function paint(): void {
