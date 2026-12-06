@@ -141,8 +141,18 @@
     }
   }
 
-  & figcaption p {
+  & figcaption {
     font-size: var(--text-base);
+    line-height: 1.52;
+
+    & > p {
+      font-size: inherit;
+      line-height: inherit;
+    }
+  }
+
+  & > aside figcaption {
+    line-height: 1.15;
   }
 
   @media (min-width: 1100px) {
@@ -171,11 +181,8 @@
 
       & figcaption {
         padding-inline: 0;
-
-        & p {
-          font-size: var(--text-xs);
-          line-height: var(--text-xs--line-height);
-        }
+        font-size: var(--text-xs);
+        line-height: var(--text-xs--line-height);
       }
     }
   }

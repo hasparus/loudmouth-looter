@@ -11,6 +11,7 @@ import {
   readingTimePlugin,
   remarkMdxReadingTimePlugin,
 } from "./readingTimePlugin";
+import { unwrapFigcaptionPlugin } from "./unwrapFigcaptionPlugin";
 import { urlOutsideOfPagesDirPlugin } from "./urlOutsideOfPagesDirPlugin";
 import { xeetPlugin } from "./xeetPlugin";
 
@@ -36,7 +37,7 @@ export const remarkPlugins = (projectDir: string): RemarkPlugins => {
   ) as RemarkPlugins;
 };
 
-export const rehypePlugins: RehypePlugins = [];
+export const rehypePlugins: RehypePlugins = [unwrapFigcaptionPlugin];
 
 /**
  * Adds autocomplete and typechecking to plugin tuples.
