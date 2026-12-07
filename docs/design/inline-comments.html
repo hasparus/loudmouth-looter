@@ -596,6 +596,7 @@ html[data-skin="zaduma"] {
 }
 [data-skin="zaduma"] .discussion {
   --label-size: var(--comment-size);
+  font: 400 var(--comment-size)/1.5 var(--comment-copy);
   margin-block-start: clamp(2.15rem, 5vw, 3rem);
 }
 [data-skin="zaduma"] .discussion code { font-size: 1em; }
@@ -660,6 +661,8 @@ html[data-skin="zaduma"] {
   color: var(--comment-ink);
   font: 600 var(--comment-size)/1.4 var(--comment-copy);
 }
+[data-skin="loudmouth"] .byline h3[data-site-author] { color: var(--comment-accent); }
+[data-skin="zaduma"] .byline h3[data-site-author] { font-weight: 700; }
 .byline time { font-variant-numeric: tabular-nums; }
 .comment-copy {
   font: 400 var(--comment-size)/1.5 var(--comment-copy);
@@ -960,8 +963,7 @@ ${i}`:o;if(l){let g=u.value[u.selectionStart-1];u.selectionStart!==0&&g!=null&&!
 `;if(a.trim()){let k=/^(\d+)([.)])$/.exec(l),b=k?Number(k[1])+1+k[2]:l;if(b.length>10)return!1;m+=s+b+f}else u.setSelectionRange(r,r+c.length);return document.execCommand("insertText",!1,m)||(u.setRangeText(m,u.selectionStart,u.selectionEnd,"end"),u.dispatchEvent(new Event("input",{bubbles:!0}))),!0}function bt(u){let e=u.parentElement,t=u.nextElementSibling,n=()=>{t.innerHTML=Rn(u.value)+"<br>"};n(),e.dataset.ready="",u.addEventListener("input",n),u.addEventListener("keydown",r=>{if(!(r.isComposing||r.key==="Process")){if(Bu("ctrl/cmd+b",r))t0(u);else if(Bu("ctrl/cmd+i",r))r0(u);else if(!(Bu("enter",r)&&Bn(u)))return;r.preventDefault()}})}var bu=JSON.parse(document.querySelector("#sample-thread").textContent),Q=document.querySelector(".discussion"),zn=document.querySelector("#threads"),xt=Q.querySelector('[data-action="add"]'),mt=document.querySelector("#new-comment"),$n=new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",timeZone:"UTC"}),Ue=document.querySelector("#theme"),zu=new Set,je=new Map,v=null,Pu=u=>bu.find(e=>e.id===u),Ve=u=>u.parent?Ve(Pu(u.parent)):u,Pn=u=>bu.filter(e=>e.parent&&Ve(e).id===u.id);function hu(u){return String(u).replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[e])}function gt(u){let e=hu(u.name),t=u.parent&&Pu(u.parent),n=t?.parent,r=$n.format(new Date(u.date)),o=u.source?`<a class="external-source" href="${hu(u.source)}" rel="ugc nofollow">${u.kind==="mention"?"Mention":"Reply"} from ${new URL(u.source).hostname}</a>`:"";return`<article id="entry-${u.id}" class="comment" tabindex="-1" aria-labelledby="byline-${u.id}">
     <header class="byline">
       <div class="comment-person">
-        <h3 id="byline-${u.id}">${e}</h3>
-        ${u.author?'<span class="author">Author</span>':""}
+        <h3 id="byline-${u.id}"${u.author?" data-site-author":""}>${e}</h3>
         ${n?`<a href="#entry-${t.id}" class="parent-link" data-parent="${t.id}" aria-label="In reply to ${hu(t.name)}">to ${hu(t.name)}</a>`:""}
       </div>
       <div class="comment-meta">
