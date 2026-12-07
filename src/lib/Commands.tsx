@@ -230,6 +230,9 @@ export function CommandsPalette(props: {
                   Contact
                 </CommandItem>
                 <CommandItem href="/rss.xml">RSS</CommandItem>
+                <CommandItem href="/#tools" onClick={() => dialog?.close()}>
+                  My Tools
+                </CommandItem>
               </CommandGroup>
               <CommandGroup heading={<GroupHeading>Authoring</GroupHeading>}>
                 <CommandItem shortcut="alt+m" onClick={handleShortcut}>
@@ -274,7 +277,7 @@ export type CommandItemProps = CommonCommandItemProps &
         shortcut: string;
         onClick: (shortcut: string) => void;
       }
-    | { href: string; shortcut?: never; onClick?: never }
+    | { href: string; shortcut?: never; onClick?: () => void }
   );
 
 function CommandItem(props: CommandItemProps) {
@@ -294,7 +297,8 @@ function CommandItem(props: CommandItemProps) {
       class="zaduma-hover-before selected:text-neu-900 hover:text-neu-900 dark:selected:text-neu-100 dark:hover:text-neu-100 text-neu-700 dark:text-neu-300 relative flex w-full cursor-pointer items-center justify-between p-2 no-underline transition-colors before:rounded-none! hover:bg-none"
       tabIndex={-1}
       onClick={() => {
-        if (own.shortcut) own.onClick!(own.shortcut);
+        if (props.href === undefined) props.onClick(props.shortcut);
+        else props.onClick?.();
       }}
       {...rest}
     >

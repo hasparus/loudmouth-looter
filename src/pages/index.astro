@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import DialogueIntro from "../lib/DialogueIntro.astro";
+import { Link } from "../lib/Link";
 import PostCard from "../lib/PostCard.astro";
 import { getEntries } from "../lib/posts";
 import { SITE_BLURB, SITE_NAME } from "../lib/siteMeta";
@@ -29,4 +30,18 @@ const entries = getEntries();
       ))
     }
   </ul>
+
+  <footer slot="footer" class="max-w-container mx-auto mt-12 px-4 pb-8">
+    <nav
+      aria-labelledby="tools"
+      class="border-neu-300 dark:border-neu-700 border-t pt-4"
+    >
+      <h2 id="tools" class="font-serif font-bold" tabindex="-1">My Tools</h2>
+      <ul class="mt-2 flex flex-wrap gap-x-6 gap-y-2">
+        <li><Link href="https://littletable.top">LittleTable</Link></li>
+        <li><Link href="https://bear-fit.haspar.us">Bear Fit</Link></li>
+        <li><Link href="/editor">Kajet Editor</Link></li>
+      </ul>
+    </nav>
+  </footer>
 </BaseLayout>
