@@ -1,21 +1,22 @@
 import type { Client } from "@libsql/client";
 
+import { commentIdPattern } from "../../lib/comments/urls";
+import { SITE_URL } from "../../lib/siteMeta";
 import { commentLimits } from "../../lib/comments/config";
 
+import { readSmallBody } from "./requestBody";
 import { listVisibleComments, submitComment } from "./store";
 import type { CommentSubmission } from "./store";
-
-const uuid = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
 
 function parseSubmission(json: unknown): CommentSubmission | undefined {
   if (typeof json !== "object" || json === null) return;
   if (!("id" in json && "name" in json && "body" in json && "parentId" in json))
     return;
   const { id, parentId, name, body } = json;
-  if (typeof id !== "string" || !uuid.test(id)) return;
+  if (typeof id !== "string" || !commentIdPattern.test(id)) return;
   if (
     parentId !== null &&
-    (typeof parentId !== "string" || !uuid.test(parentId))
+    (typeof parentId !== "string" || !commentIdPattern.test(parentId))
   )
     return;
   if (
@@ -51,6 +52,7 @@ export async function handleComments(
   request: Request,
   db: Client,
   allowedPosts: ReadonlySet<string>,
+  site = SITE_URL,
 ): Promise<Response> {
   const url = new URL(request.url);
   const post = url.searchParams.get("post");
@@ -59,11 +61,10 @@ export async function handleComments(
 
   if (request.method === "GET") {
     return Response.json(
-      { comments: await listVisibleComments(db, post) },
+      { comments: await listVisibleComments(db, post, site) },
       {
         headers: {
-          "Vercel-CDN-Cache-Control": "max-age=60",
-          "Cache-Control": "no-cache",
+          "Cache-Control": "no-store",
         },
       },
     );
@@ -81,8 +82,8 @@ export async function handleComments(
     return problem(415, "Send the comment as JSON.");
   }
 
-  const payload = await request.text();
-  if (payload.length > 12_000) return problem(413, "This comment is too long.");
+  const payload = await readSmallBody(request, 12_000);
+  if (payload === undefined) return problem(413, "This comment is too long.");
 
   let json: unknown;
   try {
@@ -94,7 +95,7 @@ export async function handleComments(
   if (!submission)
     return problem(400, "Enter a name and a comment within the length limits.");
 
-  switch (await submitComment(db, post, submission)) {
+  switch (await submitComment(db, post, submission, site)) {
     case "pending":
       return Response.json(
         { status: "pending" },

@@ -18,6 +18,12 @@ let db: ReturnType<typeof createClient>;
 beforeEach(async () => {
   db = createClient({ url: "file::memory:" });
   await db.executeMultiple(migration);
+  await db.executeMultiple(
+    readFileSync(
+      new URL("../../../migrations/002-webmentions.sql", import.meta.url),
+      "utf8",
+    ),
+  );
 });
 afterEach(() => db.close());
 

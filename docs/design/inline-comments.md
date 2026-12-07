@@ -1,86 +1,95 @@
-# Inline comments
+# Comments and Webmentions
 
-[Download the interactive wireframe](./inline-comments.html) and open it in a
-browser. It uses a short excerpt from “Why Would You Fight a Dragon?” and a
-sample conversation. Comments and replies added during review reset on reload.
+[Open the interactive wireframe](./inline-comments.html) in a browser. It shows
+native Markdown replies, an external reply, a citation, and both ways to
+participate. The sample resets on reload.
 
-## Design
+## Discussion
 
-- Keep the discussion in the post's reading column. A single indent and rule
-  connect replies to the root comment.
-- Give replies to replies a link to the comment they answer. Keep the indent
-  fixed on small screens.
-- Keep each date and Reply action together at the right edge of the byline.
-  Place the fold control at the top of the reply rail. Show a circled chevron
-  when the thread is open and the reply count when it is folded.
-- Set comment copy, names, and the section heading in the same typeface and
-  size. Use one smaller size for metadata and controls. Keep the byline close to
-  the comment text.
-- Open the composer next to the comment it answers. The Zaduma variant uses one
-  size across the discussion and composer, with whitespace between threads and a
-  text action below the discussion to start a new comment.
-- Use a native textarea with a separate syntax-highlighting layer, as in
-  [Ludamus](https://github.com/zagrajmy/ludamus/blob/85695a7c0b1d4c2d92cfe7593ada1c1145e403b4/src/ludamus/client/src/markdown-editor.ts).
-  The wireframe supports bold and italic shortcuts, list continuation, and a
-  shared Markdown renderer for comments and replies.
+Readers can leave a comment inline or link to a post from their own site. Sites
+that send Webmentions can notify the blog automatically. Readers can also paste
+a public response URL. Both paths share the moderation queue and the existing
+discussion. Source links distinguish external replies, mentions, likes, and
+reposts. Native replies keep the Markdown composer, fold controls, and per-post
+settings. The Zaduma demo should enable the feature only at `/features/comments`
+and use 14 px for its discussion and composer.
 
-## Rollout proposal
+Native Markdown is stored as source. Each approved native comment has a
+server-rendered `/comments/<id>` permalink whose Microformats2 entry identifies
+the author, publication date, content, and target. The target of a native reply
+is its parent’s permalink, or the parent’s original URL for an external reply.
+In-site replies write directly to Turso.
 
-Loudmouth Looter would enable comments by default, with a per-post override.
-Zaduma would default to disabled, and only the hosted demo post at
-`/features/comments` would opt in. That post is dedicated to showcasing
-comments. Disabled posts would stay static and need no database configuration.
+External interactions use the same comments table. A source URL and canonical
+local target identify a mention. A verified edit returns the entry to pending
+moderation. A source that removes its link or returns 404 or 410 is withdrawn.
+External excerpts render as escaped text. Author names and profile URLs are
+metadata from the source page. Pending comments and replies under a hidden or
+withdrawn ancestor are omitted from reads. Their native permalinks return 404.
 
-Keep the post UI independent of the storage provider. Store Markdown source with
-a stable post identifier and an optional parent comment ID. Validate that the
-parent belongs to the same post and render Markdown with a restricted set of
-elements and link protocols. Model pending, visible, and hidden comments. Public
-reads return visible comments, and the owner can approve or hide comments once
-the moderation flow is available.
+## Enable on Vercel
 
-| Hosting                                                                                                                                          | Fit                                                                                                                                                                          |
-| ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Vercel Functions](https://vercel.com/docs/functions/usage-and-pricing) + [Neon](https://vercel.com/marketplace/neon)                            | Managed Postgres through the Vercel Marketplace. Vercel migrated its former Postgres product to Neon. Reuse an existing connected Postgres database if one is available.     |
-| Vercel Functions + [Turso](https://docs.turso.tech/integrations/vercel)                                                                          | SQLite-compatible SQL over HTTP. The [free plan](https://turso.tech/pricing) includes 5 GB of storage, 500 million row reads per month, and 10 million row writes per month. |
-| [Cloudflare Workers](https://developers.cloudflare.com/workers/platform/pricing/) + [D1](https://developers.cloudflare.com/d1/platform/pricing/) | An independent API for sites hosted on other platforms. Worker and database usage can fit within the free tiers for small blogs.                                             |
+1. Set `SITE_URL` in `src/lib/siteMeta.tsx` to the canonical production origin
+   of this installation.
+2. On the Turso libSQL database, apply `migrations/001-comments.sql` and
+   `migrations/002-webmentions.sql` in that order. On an existing comments
+   database, apply only the second migration. Both preserve existing native
+   comments and their IDs.
+3. Set `COMMENTS_ENABLED=true`, `COMMENTS_DATABASE_URL`, and
+   `COMMENTS_DATABASE_AUTH_TOKEN` in the Vercel deployment environment, then
+   rebuild. Keep preview credentials separate from production.
 
-For either Vercel option, use a same-origin API and brief CDN caching for
-visible threads.
+The static build works without database credentials. With the feature enabled,
+published, listed posts opt in by default. Per-post frontmatter
+`comments: false` disables the feature and `comments: true` explicitly allows an
+unlisted post. Draft posts are excluded. The starter can change its default in
+`postAllowsComments`. It can then opt in solely on the Comments demo.
 
-## Follow-up · Sign-in and moderation
+Until the owner interface ships, review pending rows in the Turso console. Set a
+reviewed row’s `status` to `visible` to publish it or `hidden` to hide it. Rows
+with `source_available = 0` stay out of public reads until their source links
+back again and the entry is reviewed. Bluesky sign-in and the owner moderation
+UI remain separate follow-ups.
 
-Land the core comments feature first. The follow-up adds Bluesky sign-in and
-owner moderation to Loudmouth Looter. Zaduma can choose its own sign-in
-providers.
+## Receive Webmentions
 
-- **Bluesky** uses AT Protocol OAuth with client metadata hosted on the blog.
-  Use the
-  [official AT Protocol OAuth client](https://github.com/bluesky-social/atproto/tree/main/packages/oauth/oauth-client-node).
-  [OAuth specification](https://atproto.com/specs/oauth)
-- Store the stable provider account ID, along with the public handle, display
-  name, and avatar. Link the avatar and handle to the profile. A comment can
-  link to a specific social post when the commenter supplies its URL.
-- Grant owner access on the server using a configured Bluesky DID. New
-  submissions enter a pending queue. The owner signs into the site to approve or
-  hide comments.
+Eligible articles and public native permalinks advertise `/api/webmention` using
+`rel="webmention"`. The endpoint accepts form-encoded `source` and `target`. It
+validates the local target before fetching and returns 200 after verification. A
+valid submission enters moderation.
 
-## Wireframe verification
+The fetcher uses HTTP(S), standard ports, and public DNS answers. It pins the
+validated address to the connection, checks redirects individually, enforces an
+eight-second deadline and a 512 KiB response limit, and rejects compressed
+responses. The receiver limits verification requests per source host and per
+site. These limits and the pending queue bound automated submissions. Unknown
+targets, malformed requests, and unverified backlinks are rejected. The
+[W3C Webmention specification](https://www.w3.org/TR/webmention/) and
+[Microformats2 parser](https://github.com/microformats/microformats-parser)
+describe the protocol and source markup.
 
-Checked in Chromium at 320, 390, and 1440 px, including light and dark themes.
-Verified opening and canceling a composer, preserving a draft, formatting
-Markdown, adding comments and replies, folding a thread, and returning focus to
-the relevant comment.
+## Deliver after publication
 
-## Enable comments
+Set the GitHub Actions repository variable `COMMENTS_ENABLED` to `true`. Add
+`COMMENTS_DATABASE_URL` and `COMMENTS_DATABASE_AUTH_TOKEN` as Actions secrets
+for the same production database. After a successful Vercel production
+deployment, CI runs a delivery pass. The hourly workflow scans for newly
+approved comments and retries due deliveries. The runner reads the manifest and
+pages from the public canonical site. It runs only in GitHub Actions on `main`.
+Outgoing discovery covers published, listed articles even when a post has
+comments turned off.
 
-Create a Turso libSQL database and apply `migrations/001-comments.sql` once. Set
-`COMMENTS_ENABLED=true`, `COMMENTS_DATABASE_URL`, and
-`COMMENTS_DATABASE_AUTH_TOKEN` in the Vercel deployment environment, then
-rebuild. Use a separate database for preview deployments. Published posts opt in
-by default in Loudmouth Looter. Set `comments: false` on any post to opt out. An
-unlisted post can opt in with `comments: true`.
+Deliveries are keyed by source and target. The worker discovers each endpoint
+again when the source changes, sends form-encoded notifications, and records
+acceptance. Removed links and deleted public sources re-notify previous
+recipients. Failed sends retry with backoff. Delivery runs after deployment and
+does not determine the publication result.
 
-Until the owner interface ships, review `pending` rows in the Turso console. Set
-a reviewed row's `status` to `visible` to publish it or `hidden` to hide it. A
-hidden comment's replies are hidden with it. Public reads update when the short
-CDN cache expires.
+To backfill the already deployed site or run an immediate retry pass:
+
+```sh
+gh workflow run webmentions.yml --ref main
+```
+
+The same command is safe to repeat. It compares current public content against
+delivery state and processes up to 24 due deliveries per pass.

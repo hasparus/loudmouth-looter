@@ -11,8 +11,15 @@ export const commentLimits = {
   body: 1600,
 } as const;
 
+export type InteractionKind = "reply" | "mention" | "like" | "repost";
+
 export interface PublicComment {
   id: string;
+  sourceUrl: string;
+  targetUrl: string;
+  external: boolean;
+  kind: InteractionKind;
+  authorUrl: string | null;
   parentId: string | null;
   name: string;
   html: string;

@@ -1,7 +1,13 @@
 {
   "functions": {
-    "api/comments.ts": {
+    "api/comment*.ts": {
+      "includeFiles": "posts/**/*.mdx"
+    },
+    "api/webmention.ts": {
       "includeFiles": "posts/**/*.mdx"
     }
-  }
+  },
+  "rewrites": [
+    { "source": "/comments/:id", "destination": "/api/comment?id=:id" }
+  ]
 }

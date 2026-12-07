@@ -335,3 +335,25 @@
     justify-content: flex-end;
   }
 }
+
+.post-comments-header {
+  flex-wrap: wrap;
+}
+
+.comments-participate {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.5rem;
+}
+
+.comments-source {
+  color: var(--comment-muted);
+  font: 400 var(--comment-meta-size)/1.4 var(--font-text);
+  text-decoration: underline;
+  text-decoration-color: var(--comment-line);
+  text-underline-offset: 0.2em;
+}
+
+.comments-form input[type="url"] {
+  width: 100%;
+}

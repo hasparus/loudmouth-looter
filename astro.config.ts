@@ -11,13 +11,14 @@ import { fileURLToPath } from "node:url";
 import { rehypePlugins, remarkPlugins } from "./src/build-time";
 import { recmaMdxExcerpt } from "./src/build-time/excerptPlugin";
 import { getHiddenPostPaths } from "./src/build-time/hiddenPostPaths";
+import { SITE_URL } from "./src/lib/siteMeta";
 
 const __filename = fileURLToPath(import.meta.url);
 
 const __dirname = dirname(__filename);
 
-const hostname = "lol.haspar.us";
-const site = `https://${hostname}/`;
+const site = SITE_URL;
+const { hostname } = new URL(site);
 
 const stripTrailingSlash = (path: string) => path.replace(/\/+$/, "") || "/";
 

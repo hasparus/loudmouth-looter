@@ -11,6 +11,7 @@ import {
 import { CommentForm } from "./CommentForm";
 import type { CommentDraft } from "./CommentForm";
 import type { PublicComment } from "./config";
+import { WebmentionForm } from "./WebmentionForm";
 
 import styles from "./post-comments.module.css";
 
@@ -42,12 +43,20 @@ function groupThreads(comments: PublicComment[]): Thread[] {
   return [...threads.values()];
 }
 
-export function PostComments(props: { postPath: string }) {
+const externalLabels = {
+  reply: "Reply",
+  mention: "Mention",
+  like: "Like",
+  repost: "Repost",
+};
+
+export function PostComments(props: { postPath: string; canonical: string }) {
   const [comments, setComments] = createSignal<PublicComment[]>([]);
   const [loadState, setLoadState] = createSignal<"loading" | "ready" | "error">(
     "loading",
   );
   const [composing, setComposing] = createSignal<string>();
+  const [externalOpen, setExternalOpen] = createSignal(false);
   const [folded, setFolded] = createSignal<ReadonlySet<string>>(new Set());
   const [notice, setNotice] = createSignal<{ subject: string; text: string }>();
   const drafts = new Map<string, CommentDraft>();
@@ -77,6 +86,7 @@ export function PostComments(props: { postPath: string }) {
 
   function openComposer(id: string) {
     setNotice(undefined);
+    setExternalOpen(false);
     setComposing(id);
   }
 
@@ -158,7 +168,15 @@ export function PostComments(props: { postPath: string }) {
       >
         <header class={styles["comments-byline"]}>
           <div class={styles["comments-person"]}>
-            <h3 id={"comment-author-" + comment().id}>{comment().name}</h3>
+            <h3 id={"comment-author-" + comment().id}>
+              <Show when={comment().authorUrl} fallback={comment().name}>
+                {(author) => (
+                  <a href={author()} rel="ugc nofollow">
+                    {comment().name}
+                  </a>
+                )}
+              </Show>
+            </h3>
             <Show when={nestedParent()}>
               {(target) => (
                 <a
@@ -176,9 +194,19 @@ export function PostComments(props: { postPath: string }) {
             </Show>
           </div>
           <div class={styles["comments-meta"]}>
-            <time dateTime={comment().createdAt}>
-              {compactDate.format(new Date(comment().createdAt))}
-            </time>
+            <a
+              href={comment().sourceUrl}
+              aria-label={
+                comment().external
+                  ? "View original response"
+                  : "Comment permalink"
+              }
+              rel={comment().external ? "ugc nofollow" : undefined}
+            >
+              <time dateTime={comment().createdAt}>
+                {compactDate.format(new Date(comment().createdAt))}
+              </time>
+            </a>
             <button
               type="button"
               id={"comment-action-" + comment().id}
@@ -201,6 +229,16 @@ export function PostComments(props: { postPath: string }) {
           }}
           innerHTML={comment().html}
         />
+        <Show when={comment().external}>
+          <a
+            class={styles["comments-source"]}
+            href={comment().sourceUrl}
+            rel="ugc nofollow"
+          >
+            {externalLabels[comment().kind]} from{" "}
+            {new URL(comment().sourceUrl).hostname}
+          </a>
+        </Show>
         <Composer id={comment().id} name={comment().name} />
         <SubmissionNotice id={comment().id} />
       </article>
@@ -235,19 +273,36 @@ export function PostComments(props: { postPath: string }) {
       <header class={styles["post-comments-header"]}>
         <h2 id="post-comments-title">Comments</h2>
         <Show when={loadState() === "ready"}>
-          <button
-            type="button"
-            id="comment-action-new"
-            classList={{
-              [styles["comments-action"]!]: true,
-              [styles["comments-write"]!]: true,
-              ["zaduma-hover-before"]: true,
-            }}
-            aria-expanded={composing() === "new"}
-            onClick={() => openComposer("new")}
-          >
-            Leave a comment
-          </button>
+          <div class={styles["comments-participate"]}>
+            <button
+              type="button"
+              id="comment-action-new"
+              classList={{
+                [styles["comments-action"]!]: true,
+                [styles["comments-write"]!]: true,
+                ["zaduma-hover-before"]: true,
+              }}
+              aria-expanded={composing() === "new"}
+              onClick={() => openComposer("new")}
+            >
+              Leave a comment
+            </button>
+            <button
+              type="button"
+              classList={{
+                [styles["comments-action"]!]: true,
+                ["zaduma-hover-before"]: true,
+              }}
+              aria-expanded={externalOpen()}
+              aria-controls="external-comment"
+              onClick={() => {
+                setComposing(undefined);
+                setExternalOpen(!externalOpen());
+              }}
+            >
+              Respond on your own website
+            </button>
+          </div>
         </Show>
       </header>
       <SubmissionNotice id="new" />
@@ -270,6 +325,11 @@ export function PostComments(props: { postPath: string }) {
         </button>
       </Show>
       <Composer id="new" />
+      <div id="external-comment" hidden={!externalOpen()}>
+        <Show when={externalOpen()}>
+          <WebmentionForm target={props.canonical} />
+        </Show>
+      </div>
       <For each={threads()}>
         {(thread) => {
           const open = () => !folded().has(thread.root.id);

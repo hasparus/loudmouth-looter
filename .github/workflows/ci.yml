@@ -137,6 +137,16 @@ jobs:
       has-vercel: ${{ env.HAS_VERCEL }}
       is-trusted: ${{ env.IS_TRUSTED }}
 
+  production-webmentions:
+    needs: build-and-deploy
+    if: >-
+      needs.build-and-deploy.outputs.has-vercel == 'true'
+      && github.ref == 'refs/heads/main'
+      && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+      && vars.COMMENTS_ENABLED == 'true'
+    uses: ./.github/workflows/webmentions.yml
+    secrets: inherit
+
   lighthouse:
     needs: build-and-deploy
     runs-on: ubuntu-latest

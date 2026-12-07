@@ -3,6 +3,8 @@ import type { MarkdownHeading, MDXInstance } from "astro";
 import { COMMENTS_ENABLED } from "astro:env/server";
 
 import { postAllowsComments } from "../lib/comments/config";
+import { articleUrl } from "../lib/comments/urls";
+import { SITE_URL } from "../lib/siteMeta";
 import { PostComments } from "../lib/comments/PostComments";
 import { ImageLightbox } from "../lib/lightbox/ImageLightbox";
 import { socialCardOf } from "../lib/ogImage";
@@ -31,9 +33,9 @@ const readingTime = frontmatter.readingTime;
 const date = new Date(frontmatter.date);
 const description = frontmatter.description || "";
 
-const canonical = Astro.site
-  ? new URL(Astro.url.pathname, Astro.site).href
-  : Astro.url.pathname;
+const canonical = articleUrl(SITE_URL, frontmatter.path);
+const commentsEnabled =
+  COMMENTS_ENABLED === "true" && postAllowsComments(frontmatter);
 
 // TODO(downstream): set author (Person/Organization) per site.
 const postSchema = blogPostingSchema({
@@ -51,7 +53,19 @@ const postSchema = blogPostingSchema({
   ogType="article"
 >
   <JsonLd data={postSchema} slot="head" />
-  <div class="zaduma-prose zaduma-prose-grid py-4">
+  {
+    commentsEnabled && (
+      <link slot="head" rel="webmention" href="/api/webmention" />
+    )
+  }
+  <div
+    class="zaduma-prose zaduma-prose-grid py-4"
+    data-webmention-content={COMMENTS_ENABLED === "true" &&
+    !frontmatter.draft &&
+    !frontmatter.hidden
+      ? ""
+      : undefined}
+  >
     <header>
       <div
         class="text-neu-600 dark:text-neu-400 flex items-center justify-between"
@@ -73,8 +87,12 @@ const postSchema = blogPostingSchema({
     <slot />
   </div>
   {
-    COMMENTS_ENABLED === "true" && postAllowsComments(frontmatter) && (
-      <PostComments client:visible postPath={frontmatter.path} />
+    commentsEnabled && (
+      <PostComments
+        client:visible
+        postPath={frontmatter.path}
+        canonical={canonical}
+      />
     )
   }
   <ImageLightbox client:load />
