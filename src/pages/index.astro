@@ -31,16 +31,24 @@ const entries = getEntries();
     }
   </ul>
 
-  <footer slot="footer" class="max-w-container mx-auto mt-12 px-4 pb-8">
+  <footer slot="footer" class="max-w-container mx-auto mt-8 px-4 pb-6">
     <nav
       aria-labelledby="tools"
-      class="border-neu-300 dark:border-neu-700 border-t pt-4"
+      class="text-neu-600 dark:text-neu-400 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm"
     >
-      <h2 id="tools" class="font-serif font-bold" tabindex="-1">My Tools</h2>
-      <ul class="mt-2 flex flex-wrap gap-x-6 gap-y-2">
-        <li><Link href="https://littletable.top">LittleTable</Link></li>
-        <li><Link href="https://bear-fit.haspar.us">Bear Fit</Link></li>
-        <li><Link href="/editor">Kajet Editor</Link></li>
+      <h2 id="tools" class="italic" tabindex="-1">my tools</h2>
+      <ul class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+        <li><Link href="https://littletable.top">littletable.top</Link></li>
+        <li>
+          <span aria-hidden="true" class="mr-2">·</span><Link
+            href="https://bear-fit.haspar.us">bear-fit</Link
+          >
+        </li>
+        <li>
+          <span aria-hidden="true" class="mr-2">·</span><Link href="/editor"
+            >kajet</Link
+          >
+        </li>
       </ul>
     </nav>
   </footer>

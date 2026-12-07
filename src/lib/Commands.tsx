@@ -231,7 +231,7 @@ export function CommandsPalette(props: {
                 </CommandItem>
                 <CommandItem href="/rss.xml">RSS</CommandItem>
                 <CommandItem href="/#tools" onClick={() => dialog?.close()}>
-                  My Tools
+                  my tools
                 </CommandItem>
               </CommandGroup>
               <CommandGroup heading={<GroupHeading>Authoring</GroupHeading>}>
