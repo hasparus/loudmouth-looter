@@ -1,8 +1,17 @@
 # Comments and Webmentions
 
-[Open the interactive wireframe](./inline-comments.html) in a browser. It shows
-native Markdown replies, an external reply, a citation, and both ways to
-participate. The sample resets on reload.
+Open the [Loudmouth Looter](./inline-comments.html) or
+[Zaduma](./zaduma-inline-comments.html) interactive preview in a browser. Both
+use sample discussions that reset on reload. The live discussion runs through
+`src/lib/comments/PostComments.tsx` and the comments and Webmention APIs.
+
+The editable preview sources live in [`comments/`](./comments/). With the
+repository’s Bun version and dependencies installed, run
+`bun run design:comments` to rebuild both standalone HTML files.
+`bun run design:comments --check` checks that the committed HTML matches the
+sources. The previews share Markdown rendering and keyboard shortcuts with the
+live discussion. The browser suite also builds and exercises the live discussion
+with comments enabled.
 
 ## Discussion
 
@@ -23,9 +32,12 @@ In-site replies write directly to Turso.
 External interactions use the same comments table. A source URL and canonical
 local target identify a mention. A verified edit returns the entry to pending
 moderation. A source that removes its link or returns 404 or 410 is withdrawn.
-External excerpts render as escaped text. Author names and profile URLs are
-metadata from the source page. Pending comments and replies under a hidden or
-withdrawn ancestor are omitted from reads. Their native permalinks return 404.
+Section-specific submissions must link to the requested section. A backlink to
+another section of the same article preserves the existing canonical mention.
+External excerpts render as escaped text. When the backlink belongs to a
+Microformats2 entry, that entry supplies the author and excerpt. Pending
+comments and replies under a hidden or withdrawn ancestor are omitted from
+reads. Their native permalinks return 404.
 
 ## Enable on Vercel
 
@@ -82,8 +94,9 @@ comments turned off.
 Deliveries are keyed by source and target. The worker discovers each endpoint
 again when the source changes, sends form-encoded notifications, and records
 acceptance. Removed links and deleted public sources re-notify previous
-recipients. Failed sends retry with backoff. Delivery runs after deployment and
-does not determine the publication result.
+recipients. Failed sends retry with backoff. Source scans record each attempt
+and rotate through previously published sources, including when a fetch fails.
+Delivery runs after deployment and does not determine the publication result.
 
 To backfill the already deployed site or run an immediate retry pass:
 

@@ -17,7 +17,7 @@ import {
 import type { PublicResponse } from "./publicHttp";
 import { receiveWebmention } from "./receiveWebmention";
 import { listVisibleComments, submitComment } from "./store";
-import { discoverWebmention, parseWebmention } from "./webmentionHtml";
+import { discoverWebmention, verifyWebmention } from "./webmentionHtml";
 
 const site = "https://blog.example";
 const postPath = "/an-article";
@@ -189,6 +189,32 @@ describe("Webmention receiving", () => {
     expect(hidden.status).toBe(404);
   });
 
+  test("withdraws a canonical interaction only after its last backlink disappears", async () => {
+    const section = target + "#introduction";
+    const otherSection = target + "#conclusion";
+    const backlink = htmlPage(source, `<a href="${section}">A reply</a>`);
+    expect(await receive(backlink, section)).toBe(200);
+    const rows = await db.execute("SELECT id, target_url FROM comments");
+    const id = rows.rows[0]?.id;
+    if (typeof id !== "string") throw new Error("Missing stored comment");
+    expect(rows.rows[0]?.target_url).toBe(target);
+    await publish(id);
+    expect(await native(replyId, id)).toBe("pending");
+    await publish(replyId);
+
+    expect(await receive(backlink, otherSection)).toBe(400);
+    expect(await listVisibleComments(db, postPath, site)).toHaveLength(2);
+    const visibleReply = await permalink(replyId);
+    expect(visibleReply.status).toBe(200);
+
+    expect(await receive(htmlPage(source, "Backlink removed"), section)).toBe(
+      200,
+    );
+    expect(await listVisibleComments(db, postPath, site)).toEqual([]);
+    const withdrawnReply = await permalink(replyId);
+    expect(withdrawnReply.status).toBe(404);
+  });
+
   test("bounds repeated submissions before fetching the source", async () => {
     const backlink = htmlPage(source, `<a href="${target}">Mention</a>`);
     for (let attempt = 0; attempt < 15; attempt++)
@@ -246,31 +272,63 @@ describe("Webmention protocol and safe fetching", () => {
       ["like-of", "like"],
       ["repost-of", "repost"],
     ] as const) {
-      const result = parseWebmention(
+      const result = verifyWebmention(
         htmlPage(
           source,
           `<article class="h-entry"><a class="u-${property}" href="${target}">link</a></article>`,
         ),
         new URL(target),
       );
-      expect(result?.kind).toBe(kind);
+      expect(result).toMatchObject({ status: "verified", entry: { kind } });
     }
-    const invalid = parseWebmention(
+    const invalid = verifyWebmention(
       htmlPage(
         source,
         `<script>const text = '<a href="${target}">fake</a>'</script>`,
       ),
       new URL(target),
     );
-    expect(invalid).toBeUndefined();
+    expect(invalid).toEqual({ status: "unlinked" });
     const markup = htmlPage(
       source,
       `<article class="h-entry"><a class="u-in-reply-to" href="${target}">Reply</a>
       <p class="e-content">&lt;iframe&gt;plain text&lt;/iframe&gt;<img src="/tracker.png"><script>hidden</script></p></article>`,
     );
-    expect(parseWebmention(markup, new URL(target))?.body).toBe(
-      "<iframe>plain text</iframe>",
+    expect(verifyWebmention(markup, new URL(target))).toMatchObject({
+      status: "verified",
+      entry: { body: "<iframe>plain text</iframe>" },
+    });
+  });
+
+  test("attributes a feed backlink to the entry that contains it", () => {
+    const unrelated = `<article class="h-entry">
+      <a class="u-url" href="${source}">Unrelated entry</a>
+      <span class="p-author">Alex</span><p class="e-content">Different post.</p>
+    </article>`;
+    const response = htmlPage(
+      source,
+      `${unrelated}<article class="h-entry">
+        <span class="p-author">Robin</span>
+        <a class="u-in-reply-to" href="${target}">Article</a>
+        <p class="e-content">The actual reply.</p>
+      </article>`,
     );
+    expect(verifyWebmention(response, new URL(target))).toMatchObject({
+      status: "verified",
+      entry: { name: "Robin", kind: "reply", body: "The actual reply." },
+    });
+    const ordinary = htmlPage(
+      source,
+      `<title>Links of the week</title>${unrelated}<a href="${target}">Article</a>`,
+    );
+    expect(verifyWebmention(ordinary, new URL(target))).toMatchObject({
+      status: "verified",
+      entry: {
+        name: "writer.example",
+        kind: "mention",
+        body: "Links of the week",
+      },
+    });
   });
 
   test("disallows non-web schemes, credentials, unusual ports, and unsafe DNS answers", async () => {
@@ -314,6 +372,38 @@ function apiMixedDns() {
     ]),
   );
 }
+
+test("rotates failed source scans so later withdrawals still get checked", async () => {
+  const unavailable = Array.from(
+    { length: 40 },
+    (_, index) => new URL("/unavailable-" + index, site).href,
+  );
+  const withdrawn = new URL("/withdrawn", site).href;
+  const remote = "https://receiver.example/article";
+  await db.batch(
+    [...unavailable, withdrawn].map((url, index) => ({
+      sql: "INSERT INTO webmention_sources (url, checked_at) VALUES (?, ?)",
+      args: [url, index],
+    })),
+  );
+  await db.execute({
+    sql: `INSERT INTO webmention_deliveries
+      (source, target, revision, processed_revision, notified) VALUES (?, ?, 'published', 'published', 1)`,
+    args: [withdrawn, remote],
+  });
+  const fetchPage = async (url: URL) => {
+    if (url.pathname === "/webmention-sources.txt")
+      return htmlPage(url, "# Zaduma Webmention sources");
+    if (url.href === withdrawn) return htmlPage(url, "", 410);
+    throw new Error("Source timed out");
+  };
+  await scanWebmentionSources(db, new URL(site), fetchPage);
+  const first = await db.execute("SELECT revision FROM webmention_deliveries");
+  expect(first.rows[0]?.revision).toBe("published");
+  await scanWebmentionSources(db, new URL(site), fetchPage);
+  const second = await db.execute("SELECT revision FROM webmention_deliveries");
+  expect(second.rows[0]?.revision).toBe("removed");
+});
 
 test("outbound sync retries, re-notifies changed and deleted sources, and gates pending native comments", async () => {
   const remote = "https://receiver.example/article";

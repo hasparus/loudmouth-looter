@@ -6,7 +6,7 @@ import { fetchPublic, webUrl } from "./publicHttp";
 import { readSmallBody } from "./requestBody";
 import type { LocalTarget } from "./store";
 import { retractWebmention, saveWebmention, visibleComment } from "./store";
-import { isHtml, parseWebmention } from "./webmentionHtml";
+import { isHtml, verifyWebmention } from "./webmentionHtml";
 
 function reply(status: number, message: string): Response {
   return new Response(message, {
@@ -128,14 +128,25 @@ export async function receiveWebmention(
       "The source did not return an HTML page.",
     );
   }
-  // Verify a fragment-specific target when supplied. Store the canonical local target.
-  const entry = removed ? undefined : parseWebmention(page, target);
-  if (!entry) {
+  const canonicalTarget = new URL(local.url);
+  canonicalTarget.hash = target.hash;
+  const verification = removed
+    ? ({ status: "unlinked" } as const)
+    : verifyWebmention(page, canonicalTarget);
+  if (verification.status === "fragment-mismatch")
+    return reply(400, "The source does not link to the requested fragment.");
+  if (verification.status === "unlinked") {
     return (await retractWebmention(db, source.href, local.url, checkedAt))
       ? reply(200, "Webmention withdrawn.")
       : reply(400, "The source does not link to the target.");
   }
-  return (await saveWebmention(db, source.href, local, entry, checkedAt))
+  return (await saveWebmention(
+    db,
+    source.href,
+    local,
+    verification.entry,
+    checkedAt,
+  ))
     ? reply(200, "Webmention verified.")
     : reply(429, "This discussion cannot accept another Webmention right now.");
 }

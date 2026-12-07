@@ -1,5 +1,13 @@
 import { defineConfig } from "@playwright/test";
 
+const enabledSpec = "**/comments-enabled.spec.ts";
+const enabledOrigin = "http://127.0.0.1:4322";
+const enabledBuild = ".astro/playwright-comments";
+const viewports = [
+  { name: "desktop", use: { viewport: { width: 1280, height: 720 } } },
+  { name: "mobile", use: { viewport: { width: 375, height: 667 } } },
+];
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
@@ -11,20 +19,31 @@ export default defineConfig({
     baseURL: "http://127.0.0.1:4321",
     trace: "retain-on-first-failure",
   },
-  webServer: {
-    command: "bunx vite preview --port 4321 --host 127.0.0.1",
-    url: "http://127.0.0.1:4321",
-    reuseExistingServer: !process.env.CI,
-    timeout: 60_000,
-  },
+  webServer: [
+    {
+      command: "bunx vite preview --port 4321 --host 127.0.0.1 --strictPort",
+      url: "http://127.0.0.1:4321",
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
+    {
+      command:
+        `bun run build --outDir ${enabledBuild} && ` +
+        `bunx vite preview --outDir ${enabledBuild} --port 4322 --host 127.0.0.1 --strictPort`,
+      url: enabledOrigin,
+      env: {
+        COMMENTS_ENABLED: "true",
+        OG_IMAGE_SECRET: "placeholder",
+      },
+      timeout: 120_000,
+    },
+  ],
   projects: [
-    {
-      name: "desktop",
-      use: { viewport: { width: 1280, height: 720 } },
-    },
-    {
-      name: "mobile",
-      use: { viewport: { width: 375, height: 667 } },
-    },
+    ...viewports.map((project) => ({ ...project, testIgnore: enabledSpec })),
+    ...viewports.map(({ name, use }) => ({
+      name: "comments-" + name,
+      testMatch: enabledSpec,
+      use: { ...use, baseURL: enabledOrigin },
+    })),
   ],
 });

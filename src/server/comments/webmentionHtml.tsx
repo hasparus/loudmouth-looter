@@ -11,6 +11,11 @@ import type { ExternalInteraction } from "./store";
 type Item = ReturnType<typeof mf2>["items"][number];
 type Property = Item["properties"][string][number];
 
+type WebmentionVerification =
+  | { status: "unlinked" }
+  | { status: "fragment-mismatch" }
+  | { status: "verified"; entry: ExternalInteraction };
+
 function propertyValue(value: Property | undefined): string | undefined {
   if (typeof value === "string") return value;
   return typeof value?.value === "string" ? value.value : undefined;
@@ -51,7 +56,7 @@ export function discoverWebmention(response: PublicResponse): URL | undefined {
   return href === undefined ? undefined : webUrl(href, response.url);
 }
 
-export function targetKey(url: URL): string {
+function targetKey(url: URL): string {
   const key = new URL(url);
   key.hash = "";
   key.pathname = key.pathname.replace(/\/+$/, "") || "/";
@@ -69,10 +74,6 @@ function matchingTarget(
   return targetKey(candidate) === targetKey(target);
 }
 
-function entries(items: Item[]): Item[] {
-  return items.filter((item) => item.type?.includes("h-entry"));
-}
-
 const relations: [string, InteractionKind][] = [
   ["in-reply-to", "reply"],
   ["like-of", "like"],
@@ -84,27 +85,47 @@ function cleanText(text: string | undefined, length: number): string {
   return text?.trim().slice(0, length) ?? "";
 }
 
-export function parseWebmention(
+export function verifyWebmention(
   response: PublicResponse,
   target: URL,
-): ExternalInteraction | undefined {
+): WebmentionVerification {
   const $ = load(response.body);
   const baseHref = $("base[href]").first().attr("href");
   const base = (baseHref && webUrl(baseHref, response.url)) || response.url;
   $(
     "base, script, style, template, img, picture, video, audio, object, iframe",
   ).remove();
-  const links = $("a[href], area[href], link[href]").toArray();
-  if (!links.some((node) => matchingTarget($(node).attr("href"), base, target)))
-    return;
+  const key = targetKey(target);
+  const backlinks = $("a[href], area[href], link[href]")
+    .toArray()
+    .flatMap((node) => {
+      const href = $(node).attr("href");
+      const url = href ? webUrl(href, base) : undefined;
+      return url && targetKey(url) === key ? [{ node, url }] : [];
+    });
+  if (backlinks.length === 0) return { status: "unlinked" };
 
-  const items = mf2($.html(), { baseUrl: base.href }).items;
+  const matchingLinks = backlinks.filter(
+    ({ url }) => !target.hash || target.hash === url.hash,
+  );
+  if (matchingLinks.length === 0) return { status: "fragment-mismatch" };
+
+  const linkedEntries = new Set(
+    matchingLinks.flatMap(({ node }) =>
+      $(node).closest(".h-entry, .hentry").toArray(),
+    ),
+  );
+  const items = [...linkedEntries].flatMap((node) =>
+    mf2($.html(node), { baseUrl: base.href }).items.filter((item) =>
+      item.type?.includes("h-entry"),
+    ),
+  );
   const primary =
-    entries(items).find((item) =>
+    items.find((item) =>
       item.properties.url?.some((value) =>
         matchingTarget(propertyValue(value), base, response.url),
       ),
-    ) ?? entries(items)[0];
+    ) ?? items[0];
   const relation =
     primary &&
     relations.find(([property]) =>
@@ -144,12 +165,15 @@ export function parseWebmention(
   );
 
   return {
-    kind,
-    body,
-    name: name || response.url.hostname,
-    authorUrl: authorUrl?.href ?? null,
-    published: Number.isFinite(published)
-      ? new Date(published).toISOString()
-      : null,
+    status: "verified",
+    entry: {
+      kind,
+      body,
+      name: name || response.url.hostname,
+      authorUrl: authorUrl?.href ?? null,
+      published: Number.isFinite(published)
+        ? new Date(published).toISOString()
+        : null,
+    },
   };
 }

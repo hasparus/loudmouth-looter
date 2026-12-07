@@ -67,36 +67,29 @@ async function rememberSource(db: Client, observed: PublishedSource) {
     }
   }
 
-  await db.batch(
-    [
-      ...[...targets].map(([target, revision]) => ({
-        sql: `INSERT INTO webmention_deliveries (source, target, revision) VALUES (?, ?, ?)
+  const updates = [
+    ...[...targets].map(([target, revision]) => ({
+      sql: `INSERT INTO webmention_deliveries (source, target, revision) VALUES (?, ?, ?)
       ON CONFLICT(source, target) DO UPDATE SET revision = excluded.revision,
         attempts = 0, next_attempt_at = 0
       WHERE revision != excluded.revision`,
-        args: [observed.url, target, revision],
-      })),
-      // A link withdrawn before its first delivery needs no notification.
-      ...previous.rows.flatMap(({ target, notified }) =>
-        typeof target === "string" &&
-        !observed.targets.has(target) &&
-        notified === 0
-          ? [
-              {
-                sql: "DELETE FROM webmention_deliveries WHERE source = ? AND target = ? AND notified = 0",
-                args: [observed.url, target],
-              },
-            ]
-          : [],
-      ),
-      {
-        sql: `INSERT INTO webmention_sources (url, checked_at) VALUES (?, ?)
-        ON CONFLICT(url) DO UPDATE SET checked_at = excluded.checked_at`,
-        args: [observed.url, Date.now()],
-      },
-    ],
-    "write",
-  );
+      args: [observed.url, target, revision],
+    })),
+    // A link withdrawn before its first delivery needs no notification.
+    ...previous.rows.flatMap(({ target, notified }) =>
+      typeof target === "string" &&
+      !observed.targets.has(target) &&
+      notified === 0
+        ? [
+            {
+              sql: "DELETE FROM webmention_deliveries WHERE source = ? AND target = ? AND notified = 0",
+              args: [observed.url, target],
+            },
+          ]
+        : [],
+    ),
+  ];
+  if (updates.length > 0) await db.batch(updates, "write");
 }
 
 async function productionManifest(site: URL, fetchPage: typeof fetchPublic) {
@@ -156,15 +149,15 @@ export async function scanWebmentionSources(
         const url = webUrl(href);
         if (!url || url.origin !== site.origin) return;
         try {
-          const observed = await observeSource(url, site, fetchPage);
-          await (observed &&
-          (eligible.has(href) || observed.revision === removed)
-            ? rememberSource(db, observed)
-            : db.execute({
-                sql: `INSERT INTO webmention_sources (url, checked_at) VALUES (?, ?)
+          // Rotate attempted sources even when the fetch fails or the job stops.
+          await db.execute({
+            sql: `INSERT INTO webmention_sources (url, checked_at) VALUES (?, ?)
               ON CONFLICT(url) DO UPDATE SET checked_at = excluded.checked_at`,
-                args: [href, Date.now()],
-              }));
+            args: [href, Date.now()],
+          });
+          const observed = await observeSource(url, site, fetchPage);
+          if (observed && (eligible.has(href) || observed.revision === removed))
+            await rememberSource(db, observed);
         } catch (error) {
           report?.(error);
         }

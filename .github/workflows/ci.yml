@@ -63,6 +63,9 @@ jobs:
       - name: Unit tests
         run: bun run test:unit
 
+      - name: Check generated comments previews
+        run: bun run design:comments --check
+
       - name: Build
         run: bun run build
         env:
