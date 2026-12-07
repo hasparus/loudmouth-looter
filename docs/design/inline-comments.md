@@ -6,7 +6,8 @@
 
 - Keep the discussion in the post's reading column. A single indent and rule connect replies to the root comment.
 - Give replies to replies a link to the comment they answer. Keep the indent fixed on small screens.
-- Keep each date and Reply action together at the right edge of the byline. Use a small chevron next to the root commenter’s name to fold or unfold replies.
+- Keep each date and Reply action together at the right edge of the byline. Place the fold control at the top of the reply rail. Show a circled chevron when the thread is open and the reply count when it is folded.
+- Set comment copy, names, and the section heading in the same typeface and size. Use one smaller size for metadata and controls. Keep the byline close to the comment text.
 - Open the composer next to the comment it answers. The Zaduma variant uses whitespace between threads and a text action below the discussion to start a new comment.
 - Use a native textarea with a separate syntax-highlighting layer, as in [Ludamus](https://github.com/zagrajmy/ludamus/blob/85695a7c0b1d4c2d92cfe7593ada1c1145e403b4/src/ludamus/client/src/markdown-editor.ts). The wireframe supports bold and italic shortcuts, list continuation, and a shared Markdown renderer for comments and replies.
 
