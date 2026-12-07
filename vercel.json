@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/comments.ts": {
+      "includeFiles": "posts/**/*.mdx"
+    }
+  }
+}

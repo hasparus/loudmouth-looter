@@ -57,6 +57,8 @@ export interface PostFrontmatter {
     /** Number of leading blocks shown. Defaults to 2. */
     blocks?: number;
   };
+  /** Override whether this post accepts comments when the site enables them. */
+  comments?: boolean;
   /** Hidden in PROD, visible in dev. */
   draft?: boolean;
   /** Omitted from index, feeds, sitemap, and agent endpoints; still routable. */

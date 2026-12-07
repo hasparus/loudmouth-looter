@@ -1,6 +1,9 @@
 ---
 import type { MarkdownHeading, MDXInstance } from "astro";
+import { COMMENTS_ENABLED } from "astro:env/server";
 
+import { postAllowsComments } from "../lib/comments/config";
+import { PostComments } from "../lib/comments/PostComments";
 import { ImageLightbox } from "../lib/lightbox/ImageLightbox";
 import { socialCardOf } from "../lib/ogImage";
 import { resolvePostImages } from "../lib/postImages";
@@ -69,6 +72,11 @@ const postSchema = blogPostingSchema({
     {img && <Image alt="" src={img} format="webp" width={774} height={387} />}
     <slot />
   </div>
+  {
+    COMMENTS_ENABLED === "true" && postAllowsComments(frontmatter) && (
+      <PostComments client:visible postPath={frontmatter.path} />
+    )
+  }
   <ImageLightbox client:load />
   <TableOfContents headings={headings} />
 </BaseLayout>

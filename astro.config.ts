@@ -30,6 +30,11 @@ export default defineConfig({
   site,
   env: {
     schema: {
+      COMMENTS_ENABLED: envField.string({
+        context: "server",
+        access: "public",
+        optional: true,
+      }),
       OG_IMAGE_SECRET: envField.string({
         context: "server",
         access: "secret",
