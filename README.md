@@ -40,8 +40,11 @@ API. Open a `.mdx` post, edit, save. Nothing hits a server.
 | `bun run typecheck` | `astro check` + two `tsc` passes (Solid + React)                                     |
 | `bun run format`    | Prettier write                                                                       |
 | `bun run ci`        | lint + prettier check (local pre-push gate; CI runs lint/typecheck/tests separately) |
-| `bun test src`      | Unit tests (always scope to `src`; bare `bun test` runs Playwright too)              |
+| `bun run test:unit` | Unit tests with `tsconfig.test.json`                                                 |
 | `bun run test`      | Playwright e2e (requires `bun run build` first)                                      |
+
+Use `bun run test:unit` rather than bare `bun test`. The unit tests use Solid’s
+hyperscript JSX runtime; Astro still uses the Solid compiler for the site.
 
 ## Project structure
 

@@ -15,7 +15,7 @@ bun run dev              # :4321
 bun run build            # needs OG_IMAGE_SECRET
 bun run lint
 bun run typecheck
-bun test src             # unit only — bare `bun test` picks up e2e
+bun run test:unit        # unit only, with the Solid JSX test config
 bun run test             # playwright — build first
 ```
 
