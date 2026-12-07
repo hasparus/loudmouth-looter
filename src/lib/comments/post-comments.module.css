@@ -123,10 +123,10 @@
 .comments-copy :is(p, li) {
   font: inherit;
 }
-.comments-copy.zaduma-prose :is(strong, b) {
+.comments-copy:global(.zaduma-prose) :is(strong, b) {
   font: 600 1em/1.5 var(--font-text);
 }
-.comments-copy.zaduma-prose :is(em, i) {
+.comments-copy:global(.zaduma-prose) :is(em, i) {
   font: inherit;
   font-style: italic;
 }

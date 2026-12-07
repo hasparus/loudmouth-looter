@@ -24,7 +24,6 @@
     "test": "playwright test",
     "test:unit": "bun test --tsconfig-override tsconfig.test.json src",
     "test:update-snapshots:linux": ".github/scripts/update-linux-snapshots.sh",
-    "design:comments": "bun docs/design/comments/build.mjs",
     "webmentions:sync": "bun src/server/comments/runWebmentions.tsx"
   },
   "dependencies": {
