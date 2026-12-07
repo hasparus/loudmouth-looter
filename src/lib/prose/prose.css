@@ -49,7 +49,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   column-gap: var(--col-gap);
-  row-gap: var(--block-mb);
+  row-gap: 18.75px;
   max-width: none;
 
   & > :not(:last-child) {
