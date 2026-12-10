@@ -223,15 +223,21 @@ export function CommandsPalette(props: {
                 <CommandItem href="https://twitter.com/hasparus">
                   Twitter
                 </CommandItem>
+                <CommandItem href="https://bsky.app/profile/haspar.us">
+                  Bluesky
+                </CommandItem>
                 <CommandItem href="https://github.com/hasparus/loudmouth-looter">
                   GitHub
+                </CommandItem>
+                <CommandItem href="https://hasparus.itch.io/">
+                  itch.io
                 </CommandItem>
                 <CommandItem href="mailto:piotr@monwid-olechnowicz.com">
                   Contact
                 </CommandItem>
                 <CommandItem href="/rss.xml">RSS</CommandItem>
                 <CommandItem href="/#tools" onClick={() => dialog?.close()}>
-                  my tools
+                  My Tools
                 </CommandItem>
               </CommandGroup>
               <CommandGroup heading={<GroupHeading>Authoring</GroupHeading>}>
