@@ -137,6 +137,10 @@
   color: var(--comment-muted);
 }
 
+.comments-copy ul {
+  list-style: disc;
+  padding-inline-start: 1.5em;
+}
 .comments-copy ol {
   list-style: decimal;
   padding-inline-start: 1.5em;
@@ -154,6 +158,7 @@
   overflow-wrap: anywhere;
 }
 .comments-copy pre code {
+  white-space: pre-wrap;
   padding: 0;
 }
 

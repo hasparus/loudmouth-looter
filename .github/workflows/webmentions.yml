@@ -27,7 +27,6 @@ jobs:
           bun-version: 1.4.5
       - run: bun install --frozen-lockfile
       - run: bun run webmentions:sync
-        continue-on-error: true
         env:
           COMMENTS_ENABLED: ${{ vars.COMMENTS_ENABLED }}
           COMMENTS_DATABASE_URL: ${{ secrets.COMMENTS_DATABASE_URL }}
