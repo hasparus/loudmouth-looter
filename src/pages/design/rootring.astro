@@ -1,0 +1,121 @@
+---
+import { InitialGallery } from "../../rootring/InitialGallery";
+import { INITIALS } from "../../rootring/initials";
+
+import "../../global-styles/base.css";
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Rootring initials · loudmouth looter</title>
+    <link rel="icon" href="/favicon.svg" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <a href="/design">← Design system</a>
+        <h1>Choose the L.</h1>
+        <p>
+          Original Alembic initials, with an Avara L option for Wiggly. Compare
+          the letterforms in the 468 × 60 banner and 88 × 31 brick.
+        </p>
+      </header>
+      <InitialGallery client:load options={INITIALS} />
+      <footer>
+        <p>
+          Initials sourced from <a href="https://alembic.space/">Alembic</a>.
+          Avara lettering, woodland artwork and print settings stay fixed while
+          you compare.
+        </p>
+        <a href="https://rootr.ing/apply">Rootring application ↗</a>
+      </footer>
+    </main>
+  </body>
+</html>
+
+<style>
+  body {
+    margin: 0;
+    color: var(--color-neu-800);
+    font-family: var(--font-text);
+    font-size: 18px;
+  }
+
+  main {
+    width: min(1040px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: 48px 0;
+  }
+
+  a {
+    color: var(--color-accent-700);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  a:hover {
+    color: var(--color-accent-900);
+  }
+
+  a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 5px;
+  }
+
+  ::selection {
+    color: var(--color-neu-100);
+    background: var(--color-accent-700);
+  }
+
+  h1 {
+    margin: 40px 0 0;
+    font-family: var(--font-serif);
+    font-size: clamp(32px, 5vw, 54px);
+    font-weight: 900;
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  header p {
+    max-width: 62ch;
+    margin: 18px 0 0;
+    font-size: 21px;
+    line-height: 1.4;
+  }
+
+  footer {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 32px;
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--color-neu-300);
+    font-size: 16px;
+  }
+
+  footer p {
+    max-width: 65ch;
+    margin: 0;
+  }
+
+  footer > a {
+    flex: none;
+  }
+
+  @media (max-width: 700px) {
+    main {
+      width: calc(100% - 32px);
+      padding-top: 24px;
+    }
+
+    footer {
+      flex-direction: column;
+      gap: 16px;
+    }
+  }
+</style>

@@ -73,7 +73,11 @@ export default defineConfig({
     sitemap({
       filter: (page) => {
         const pathname = stripTrailingSlash(new URL(page).pathname);
-        return !hiddenPaths.has(pathname) && !pathname.startsWith("/og/");
+        return (
+          !hiddenPaths.has(pathname) &&
+          !pathname.startsWith("/og/") &&
+          pathname !== "/design/rootring"
+        );
       },
     }),
   ],
