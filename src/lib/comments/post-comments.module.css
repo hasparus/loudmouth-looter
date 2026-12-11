@@ -87,6 +87,11 @@
   min-width: 0;
 }
 
+.comments-person h3,
+.comments-person h3 a {
+  color: var(--comment-accent);
+}
+
 .comments-meta {
   flex: none;
   margin-inline-start: auto;

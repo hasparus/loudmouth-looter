@@ -77,6 +77,10 @@ test("the enabled post uses one discussion and advertises the receiver", async (
     "/api/webmention",
   );
   await discussion.scrollIntoViewIfNeeded();
+  await expect(discussion.getByRole("heading", { name: "Mira" })).toHaveCSS(
+    "color",
+    "rgb(185, 28, 28)",
+  );
   await expect(
     discussion.getByRole("link", { name: "Comment permalink" }),
   ).toHaveAttribute("href", rootUrl);
