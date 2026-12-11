@@ -16,3 +16,6 @@ export const X_HANDLE: string | undefined = undefined;
  * filename — swap both together.
  */
 export const SITE_OG_IMAGE = "/og-default.webp";
+
+/** Public canonical origin used by the static build and Webmention endpoints. */
+export const SITE_URL = "https://lol.haspar.us/";
