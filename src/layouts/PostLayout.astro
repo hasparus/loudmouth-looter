@@ -1,7 +1,7 @@
 ---
 import type { MarkdownHeading, MDXInstance } from "astro";
-import { COMMENTS_ENABLED } from "astro:env/server";
 
+import { commentsConfigured } from "../lib/comments/availability";
 import { postAllowsComments } from "../lib/comments/config";
 import { articleUrl } from "../lib/comments/urls";
 import { SITE_URL } from "../lib/siteMeta";
@@ -34,8 +34,7 @@ const date = new Date(frontmatter.date);
 const description = frontmatter.description || "";
 
 const canonical = articleUrl(SITE_URL, frontmatter.path);
-const commentsEnabled =
-  COMMENTS_ENABLED === "true" && postAllowsComments(frontmatter);
+const commentsEnabled = commentsConfigured && postAllowsComments(frontmatter);
 
 // TODO(downstream): set author (Person/Organization) per site.
 const postSchema = blogPostingSchema({
@@ -60,7 +59,7 @@ const postSchema = blogPostingSchema({
   }
   <div
     class="zaduma-prose zaduma-prose-grid py-4"
-    data-webmention-content={COMMENTS_ENABLED === "true" &&
+    data-webmention-content={commentsConfigured &&
     !frontmatter.draft &&
     !frontmatter.hidden
       ? ""
