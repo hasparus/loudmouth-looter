@@ -99,10 +99,10 @@ export const recmaMdxExcerpt: Plugin<[], Program> = () => {
   };
 };
 
-/** Per-post teaser size from `excerpt.blocks` frontmatter, or the default. */
-function excerptBlocks(file: VFile): number {
+function excerptBlocks(file: VFile): number | number[] {
   const data = file.data as { astro?: { frontmatter?: PostFrontmatter } };
   const blocks = data.astro?.frontmatter?.excerpt?.blocks;
+  if (Array.isArray(blocks)) return blocks;
   return typeof blocks === "number" && Number.isInteger(blocks) && blocks > 0
     ? blocks
     : DEFAULT_EXCERPT_BLOCKS;
@@ -115,17 +115,14 @@ function excerptBlocks(file: VFile): number {
  */
 function buildExcerptReturn(
   root: CallExpression,
-  blocks: number,
+  blocks: number | number[],
 ): CallExpression | null {
   const typeArg = root.arguments[0];
   const isFragment =
     typeArg?.type === "Identifier" && typeArg.name === "_Fragment";
 
   if (!isFragment) {
-    // Single top-level block: keep it unless it's a lede-ender.
-    const name = blockName(root);
-    if (!name || LEDE_ENDERS.has(name) || LEDE_SKIPS.has(name)) return null;
-    return clone(root);
+    return pickLede([root], blocks).length > 0 ? clone(root) : null;
   }
 
   const childrenProp = findChildren(root.arguments[1]);
@@ -142,10 +139,13 @@ function buildExcerptReturn(
   return cloned;
 }
 
-function pickLede(children: ChildNode[], blocks: number): CallExpression[] {
-  const picked: CallExpression[] = [];
+function pickLede(
+  children: ChildNode[],
+  blocks: number | number[],
+): CallExpression[] {
+  const lede: CallExpression[] = [];
   for (const child of children) {
-    if (picked.length >= blocks) break;
+    if (typeof blocks === "number" && lede.length >= blocks) break;
     if (!child || child.type !== "CallExpression") continue; // skip "\n"
 
     const name = blockName(child);
@@ -154,15 +154,22 @@ function pickLede(children: ChildNode[], blocks: number): CallExpression[] {
     if (LEDE_SKIPS.has(name)) continue;
 
     if (LEDE_ENDERS.has(name)) {
-      if (picked.length > 0) break;
+      if (lede.length > 0) break;
       continue;
     }
 
-    // Every other block is shown — paragraphs, lists, blockquotes, images,
-    // and editor atoms alike. Nothing is filtered out.
-    picked.push(child);
+    lede.push(child);
   }
-  return picked;
+  if (typeof blocks === "number") return lede;
+  return blocks.map((index) => {
+    const block = lede[index];
+    if (!Number.isInteger(index) || !block) {
+      throw new RangeError(
+        `Invalid excerpt.blocks index ${index}: found ${lede.length} opening blocks`,
+      );
+    }
+    return block;
+  });
 }
 
 /** The component name of a `_jsx(_components.p, …)` / `_jsx(Track, …)` call. */

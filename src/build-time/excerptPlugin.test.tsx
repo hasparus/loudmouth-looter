@@ -1,5 +1,6 @@
 import { compile } from "@mdx-js/mdx";
 import { describe, expect, test } from "bun:test";
+import { rejects } from "node:assert/strict";
 import { VFile } from "vfile";
 
 import { recmaMdxExcerpt } from "./excerptPlugin";
@@ -53,6 +54,37 @@ describe("recmaMdxExcerpt", () => {
     const code = await excerptOf(src, { excerpt: { blocks: 3 } });
     expect(code).toContain("Three.");
     expect(code).not.toContain("Four.");
+  });
+
+  test("selects zero-based opening blocks, counting a blockquote once", async () => {
+    const code = await excerptOf(
+      `Intro.\n\n> Prompt.\n\nDues.\n\nBackground.\n\nReturns.\n\n- Details.`,
+      { excerpt: { blocks: [0, 2, 4] } },
+    );
+    expect(code).toMatch(/Intro\.[\s\S]*Dues\.[\s\S]*Returns\./);
+    expect(code).not.toMatch(/Prompt|Background|Details/);
+  });
+
+  test("uses the requested order without counting a title or separator", async () => {
+    const code = await excerptOf(`# Title\n\nOne.\n\n---\n\nTwo.`, {
+      excerpt: { blocks: [1, 0] },
+    });
+    expect(code).toMatch(/Two\.[\s\S]*One\./);
+  });
+
+  test("applies index selection to a single block", async () => {
+    const src = `Only paragraph.`;
+    expect(await excerptOf(src, { excerpt: { blocks: [0] } })).toContain(src);
+    expect(await excerptOf(src, { excerpt: { blocks: [] } })).toBeNull();
+  });
+
+  test("rejects invalid indices and selections past the opening", async () => {
+    for (const index of [-1, 0.5, "0", 1]) {
+      const result = excerptOf(`One.\n\n## Section\n\nTwo.`, {
+        excerpt: { blocks: [index] },
+      });
+      await rejects(result, /Invalid excerpt\.blocks index/);
+    }
   });
 
   test("keeps editor atoms in the lede instead of skipping them", async () => {

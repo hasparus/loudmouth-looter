@@ -1,6 +1,10 @@
 ---
 title: Investing XP in anything but yourself
+excerpt:
+  blocks: [0, 2, 4]
 ---
+
+import { XPMarket } from "./XPMarket";
 
 Kati of Play Reports drew my name for Milestone 2 of the
 [Progression Blogwagon](https://theplayreports.com/posts/progression-blogwagon/).
@@ -60,10 +64,16 @@ sets of moves you get when you advance your Relationship deep enough.
 Here’s a brand new bond we’ve designed for all associates at Loudmouth Looter
 and Associates.
 
-/ aside embed image, the same as in reddit post:
-[https://hasparus.itch.io/associates](https://hasparus.itch.io/associates)
-
-/ figcaption: Associates
+<aside className="before:border-none! min-[1100px]:-translate-y-32 xl:-translate-y-60">
+  <figure>
+    ![The five moves of the Associates bond for Dungeon World
+    2](./associates.webp)
+    <figcaption className="text-base!">
+      You can grab the PDF on
+      [hasparus.itch.io/associates](https://hasparus.itch.io/associates)
+    </figcaption>
+  </figure>
+</aside>
 
 As you see, it’s a collection of useful moves with a shared theme related to a
 relationship between two player characters.
@@ -71,7 +81,7 @@ relationship between two player characters.
 Team Synergy splinters it into pieces to speed up the end of session procedure
 and maximize productivity.
 
-/ move
+<Move isBaseMove>
 
 ### Team Synergy
 
@@ -83,10 +93,12 @@ adjusted) to turn an Accomplishment into a Promotion.
 The mechanics which allowed you to advance your character sheet without your
 team are deprecated and their use will be reported to HR.
 
-/ end move
+</Move>
 
-/ aside We should call this Symbolic Interactionist Progression, instead of Team
-Synergy, but George Herbert Mead is less legible than corporate-speak.
+<aside>
+  We should call this Symbolic Interactionist Progression, instead of Team
+  Synergy, but George Herbert Mead is less legible than corporate-speak.
+</aside>
 
 How do Accomplishments and Promotions affect the game? Bigly! But it’s out of
 scope for this marketing announcement.
@@ -117,15 +129,21 @@ serve as a record of what happened during the past games. Without diving into
 session notes we don’t remember how Rajul got everybody into trouble. Team
 Synergy Accomplishments solve this!
 
-/ aside 4 and 3 Accomplishments respectively, as they received exactly this many
-shout-outs before
+<aside>
+  4 and 3 Accomplishments respectively, as they received exactly this many
+  shout-outs before
+</aside>
 
 One of these Accomplishments could look like this:
+
+/ begin accomplishment
 
 > Gnasher:
 >
 > - “Won back the goblins at the Old Lighthouse because he _cares_. Thanks to
 >   him Rivet joined my crew.” \~Priscilla
+
+/ end accomplishment
 
 And a Promotion made out of it could be called “True Leader of the Long-eared”,
 with whatever mechanical effect fits your game, a move, a +1 to a roll, or an
@@ -141,6 +159,8 @@ and duct tape.
 What if your team is not as cohesive as ours? We can deliver some fitting
 solutions for PvP-based environments.
 
+<Move isBaseMove>
+
 ### Competitive Compensation
 
 When **_you go against another player character_**, don’t roll. Offer them XP to
@@ -149,11 +169,13 @@ an alternative outcome, or both.
 
 If you can’t settle, the GM will introduce an unwelcome interruption.
 
-/ end move
+</Move>
 
-/ aside PvP in roleplaying games is tricky. We’d usually prefer “Character vs
-Character” with Players staying aligned. Maybe this corporate-flavored
-alternative helps keep everyone happy?
+<aside>
+  PvP in roleplaying games is tricky. We’d usually prefer “Character vs
+  Character” with Players staying aligned. Maybe this corporate-flavored
+  alternative helps keep everyone happy?
+</aside>
 
 This creates a way for player-to-player XP transfer. Wanna help out Dave who
 missed the last two sessions? Make drama.
@@ -189,7 +211,7 @@ colleagues.
 Let’s try to design some of our own small mechanics in this vein: Standard
 Operating Procedures for OSR and Sweat Equity for PbtA.
 
-/ move
+<Move isBaseMove>
 
 ### Standard Operating Procedures (OSR)
 
@@ -201,7 +223,7 @@ and enjoy its benefits.
 Your first SOP costs 1000 XP, due to bureaucratic overhead; establishing
 subsequent ones costs a sum of all previous SOP costs.
 
-/ end move
+</Move>
 
 Example SOPs:
 
@@ -216,46 +238,50 @@ Example SOPs:
 - **Load Balancing:** When we carry a bulky object together it counts at half of
   its encumbrance.
 
+<Move isBaseMove>
+
 ### Sweat Equity (PbtA)
 
 When multiple player characters **_pool their XP to purchase a company
 advancement_**, spend 8 plus twice your Company Level (e.g. 10, 12, 14), add it
 to your Company Sheet and increase the Company Level by 1.
 
-/ end move
+</Move>
 
-Sweat Equity\*\*\*\* could be used on-demand like Standard Operating Procedure,
-but it also opens a way to offer pre-packaged, market-tested Company Playbooks
-that convey some story or genre we’re envisioning.
+Sweat Equity could be used on-demand like Standard Operating Procedure, but it
+also opens a way to offer pre-packaged, market-tested Company Playbooks that
+convey some story or genre we’re envisioning.
 
 It is uncommon, but not unheard of, to send a second party to find out what
 happened with the first one. An enterprising group of adventurers can make it a
 business model.
 
-/ move / insert-compendium
+<Move isBaseMove class="[&_li]:block [&_li]:pl-7 [&_li]:-indent-7">
 
 #### Adventurers’ Insurance Company
 
-- **\[ \] Actuarial Tables:** When you enter a dungeon, you may ask the GM what
-  the most common causes of death and most common locations of these deaths in
-  there are. They must answer truthfully.
-- \[ \] **Claims Investigation:** You can Speak with Dead if they were insured
-  with the Company.
-- \[ \] **Emergency Assistance:** Before departing, specify an itinerary. The
-  Company will send a rescue party if you fail to return on time.
-- **\[ \] Occupational Safety:** Provided an artificer, a few weeks, and a
-  specimen of an occupational hazard, the Company develops protective equipment
-  against it.
-- **\[ \] Hazardous Materials Depot:** Before departing, the party may borrow an
-  unidentified and possibly cursed magical item from the Company’s storage. This
-  advancement can be bought multiple times.
+- [ ] **Actuarial Tables:** When you enter a dungeon, you may ask the GM what
+      the most common causes of death and most common locations of these deaths
+      in there are. They must answer truthfully.
+- [ ] **Claims Investigation:** You can Speak with Dead if they were insured
+      with the Company.
+- [ ] **Emergency Assistance:** Before departing, specify an itinerary. The
+      Company will send a rescue party if you fail to return on time.
+- [ ] **Occupational Safety:** Provided an artificer, a few weeks, and a
+      specimen of an occupational hazard, the Company develops protective
+      equipment against it.
+- [ ] **Hazardous Materials Depot:** Before departing, the party may borrow an
+      unidentified and possibly cursed magical item from the Company’s storage.
+      This advancement can be bought multiple times.
 
-/ end move
+</Move>
 
-/ aside Disclaimer: Adventurers’ Insurance Company advancements have not been
-playtested. They have been included to serve as an example, and because we in
-Loudmouth Looter &amp; Associates treat our commitments seriously, including the
-commitment to the bit.
+<aside>
+  Disclaimer: Adventurers’ Insurance Company advancements have not been
+  playtested. They have been included to serve as an example, and because we in
+  Loudmouth Looter &amp; Associates treat our commitments seriously, including
+  the commitment to the bit.
+</aside>
 
 ### Upsides of Investing in the Company
 
@@ -281,11 +307,14 @@ mechanics they devised in comments at the bottom of the post, through
 webmentions, [Bluesky](https://bsky.app/profile/haspar.us) or
 [email](mailto:hasparus@gmail.com). Unless you can’t ;)
 
-/aside I really wanted to make a mechanic based on stock buybacks, but I
-can’t.  
+<aside>
+
+I really wanted to make a mechanic based on stock buybacks, but I can’t.  
 I declare joke bankruptcy. Something with NPCs that help you for shares in your
 Adventuring Company, these shares give them the right to your loot and later
 you’d buy their shares back for XP? Maybe? idk.
+
+</aside>
 
 Let’s continue.
 
@@ -296,7 +325,7 @@ profitable mechanics for collaborative worldbuilding. Risk, imperfect info and
 perverse incentives are _fun_. Let’s get our blood and XP flowing in the church
 with the casino attached.
 
-![](https://imagedelivery.net/41Wmoz_8qKeh8exCMJyKIg/user_3JQHsKfuk26Ec2T2mZUop4Q06hC-im_01mafq8a3terwsp1fxrbe5xdjn/public)
+![Stonks: a businessman in front of a rising stock chart](https://imagedelivery.net/41Wmoz_8qKeh8exCMJyKIg/user_3JQHsKfuk26Ec2T2mZUop4Q06hC-im_01mafq8a3terwsp1fxrbe5xdjn/public)
 
 ### ~~Venture~~ Villain Capital
 
@@ -328,12 +357,16 @@ and they can be lost during the game.
 
 Example table below. You’ll probably want your own.
 
+<div className="[&_td:not(:last-child)]:whitespace-pre">
+
 | d100  | Rarity         | Examples                                                                               |
 | ----- | -------------- | -------------------------------------------------------------------------------------- |
 | 01–50 | ★ Common       | Dockworker, cook, mudlark, ratcatcher                                                  |
 | 51–85 | ★★ Rare        | Locksmith, alchemist, beastkin deserter, surgeon                                       |
 | 86–97 | ★★★ Epic       | Knight, poison taster, Brakka Brightscale (cleric, Gnasher’s ex), Zik the Rooster      |
 | 98–00 | ★★★★ Legendary | Claimant to the throne, retired PC, minor deity, Red Sorcerer’s disgruntled apprentice |
+
+</div>
 
 ### Prediction Markets
 
@@ -363,28 +396,38 @@ incentivizes paying attention.
 
 Players are also allowed to speculate on events they can influence.
 
-/ aside like the (alleged) hair dryer guy at Charles de Gaulle airport
-[https://www.independent.co.uk/news/world/europe/hair-dryer-bet-polymarket-france-police-b2963620.html](https://www.independent.co.uk/news/world/europe/hair-dryer-bet-polymarket-france-police-b2963620.html)
+<aside>
+  like the (alleged) [hair dryer guy at Charles de Gaulle
+  airport](https://www.independent.co.uk/news/world/europe/hair-dryer-bet-polymarket-france-police-b2963620.html)
+</aside>
 
 Examples from our associates:
 
-/ aside I had to show them screenshots of Polymarket, bless their pure and
-gentle hearts.
+<aside className="min-[1100px]:translate-y-16">
+  I had to show them screenshots of Polymarket, bless their pure and gentle
+  hearts.
+</aside>
 
-/ todo: the examples below should be rendered as a minimalist version of
-Polymarket UI
-
-![](https://imagedelivery.net/41Wmoz_8qKeh8exCMJyKIg/user_3JQHsKfuk26Ec2T2mZUop4Q06hC-im_01maftjwcpfsstf04vapgex369/public)
-
-- Will Priscilla get in trouble because of the fancy fabric during the next
-  session?
-  - Priscilla: Yes, 2 XP.
-  - GM: No, -2 XP.
-  - Anonymous: Yes, 1 XP.
-- Will Gnasher drop to 0 HP **_again_** before Starcourt is liberated?
-  - 0x6047: No, 2 XP.
-  - GM: 2 XP.
-  - 0xf0319: No, 1 XP.
+<div className="grid gap-4 sm:grid-cols-2">
+  <XPMarket
+    positions={[
+      ["Priscilla", true, 2],
+      ["GM", false, 2],
+      ["Anonymous", false, 1],
+    ]}
+  >
+    Will Priscilla get in trouble because of the fancy fabric next session?
+  </XPMarket>
+  <XPMarket
+    positions={[
+      ["0x6047", false, 2],
+      ["GM", true, 2],
+      ["0xf0319", true, 1],
+    ]}
+  >
+    Will Gnasher drop to 0 HP **again** before Starcourt is liberated?
+  </XPMarket>
+</div>
 
 ---
 
@@ -403,7 +446,7 @@ Projected returns:
 Last but not least, including tiny silly mechanics in your campaign can make it
 funnier, a bit less serious. Great games are often composed of smaller games.
 
-## XP-AID: Investing in the World and the Campaign
+## XP-AID: The World and the Campaign
 
 Investing in the world and even in the campaign itself has some precedent, and
 completes our scale of investment prospects from the closest to furthest from
@@ -437,7 +480,7 @@ benefits of soft power.
 
 ---
 
-### Investing in the Hobby
+## Investing in the Hobby
 
 Posts submitted to
 [Kati’s Progression Blogwagon](https://theplayreports.com/posts/progression-blogwagon/)
