@@ -4,6 +4,7 @@
 @source "../../posts/**/*.mdx";
 @source not "../talks";
 @source not "../pages/talks";
+@source not "../lib/comments";
 
 @import "./skin.css";
 
