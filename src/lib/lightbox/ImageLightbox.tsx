@@ -1,4 +1,5 @@
 import {
+  createEffect,
   createSignal,
   createUniqueId,
   type JSX,
@@ -14,7 +15,7 @@ interface ImageSelection {
   thumbnail: HTMLImageElement;
   width: number;
   height: number;
-  caption: string;
+  caption: Node[];
 }
 
 const IMAGE_FRAME =
@@ -36,6 +37,7 @@ export function ImageLightbox() {
   let viewport: HTMLDivElement | undefined;
   let picture: HTMLDivElement | undefined;
   let closeButton: HTMLButtonElement | undefined;
+  let captionRoot: HTMLParagraphElement | undefined;
 
   let unlock: (() => void) | undefined;
   let motion: Animation[] = [];
@@ -271,11 +273,12 @@ export function ImageLightbox() {
 
       trigger.setAttribute("aria-haspopup", "dialog");
       trigger.setAttribute("aria-expanded", "false");
-      const caption =
-        trigger
-          .closest("figure")
-          ?.querySelector("figcaption")
-          ?.textContent?.trim() || thumbnail.alt;
+      const figcaption = trigger
+        .closest("figure")
+        ?.querySelector("figcaption");
+      const caption = figcaption?.textContent?.trim()
+        ? [...figcaption.childNodes].map((node) => node.cloneNode(true))
+        : [document.createTextNode(thumbnail.alt)];
       const image = { trigger, thumbnail, width, height, caption };
       const onClick = (event: MouseEvent) => void open(event, image);
       trigger.addEventListener("click", onClick);
@@ -286,6 +289,13 @@ export function ImageLightbox() {
         delete trigger.dataset.imageGhost;
       });
     }
+  });
+
+  createEffect(() => {
+    const caption = activeImage()?.caption;
+    captionRoot?.replaceChildren(
+      ...(caption?.map((node) => node.cloneNode(true)) ?? []),
+    );
   });
 
   onCleanup(() => {
@@ -444,7 +454,7 @@ export function ImageLightbox() {
         </Show>
       </div>
       <footer class={styles["image-lightbox-caption"]} id={captionId}>
-        <p>{activeImage()?.caption}</p>
+        <p ref={captionRoot} />
         <Show when={failed()}>
           <p role="status">
             The full-size image couldn’t load. Showing the preview.

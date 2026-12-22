@@ -1,0 +1,26 @@
+.shake {
+  animation: associates-shake 420ms ease-in-out;
+}
+
+@keyframes associates-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  20% {
+    transform: translateX(-7px) rotate(-1.2deg);
+  }
+
+  40% {
+    transform: translateX(6px) rotate(1deg);
+  }
+
+  60% {
+    transform: translateX(-4px) rotate(-0.6deg);
+  }
+
+  80% {
+    transform: translateX(3px);
+  }
+}

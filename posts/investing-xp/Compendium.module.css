@@ -1,0 +1,49 @@
+.compendium {
+  position: relative;
+  margin-top: 2rem;
+  padding: 2.5rem 1.25rem 1.25rem;
+  border: 1px solid light-dark(var(--color-neu-300), var(--color-neu-700));
+
+  & > :global(h4) {
+    position: absolute;
+    top: 0;
+    left: 1rem;
+    margin: 0;
+    padding: 0.15rem 0.7rem 0.05rem;
+    background: var(--grain-bg);
+    font-size: 1.35rem;
+    line-height: 1;
+    white-space: nowrap;
+    transform: translateY(-50%);
+  }
+
+  @media (max-width: 640px) {
+    padding-top: 2.15rem;
+
+    & > :global(h4) {
+      left: 0.65rem;
+      padding-inline: 0.4rem;
+      font-size: 0.95rem;
+    }
+  }
+
+  @media (max-width: 360px) {
+    & > :global(h4) {
+      font-size: 0.8rem;
+    }
+  }
+
+  & :global(ul) {
+    margin: 0;
+  }
+
+  & :global(.task-list-item) {
+    display: block;
+    padding-left: 1.75rem;
+    text-indent: -1.75rem;
+  }
+
+  & :global(.task-list-item + .task-list-item) {
+    margin-top: 0.75rem;
+  }
+}

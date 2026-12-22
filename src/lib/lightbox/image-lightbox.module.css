@@ -214,6 +214,11 @@
   margin: 0;
 }
 
+.image-lightbox-caption a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .image-lightbox-caption [role="status"] {
   margin-top: 0.5rem;
   color: light-dark(var(--color-neu-600), var(--color-neu-400));

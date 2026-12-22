@@ -1,15 +1,17 @@
 ---
 title: Investing XP in anything but yourself
 excerpt:
-  blocks: [0, 2, 4]
+  blocks: [0, 1, 3, 4, 5]
 ---
 
+import { AssociatesCue } from "./AssociatesCue";
+import { Compendium } from "./Compendium";
 import { XPMarket } from "./XPMarket";
 
 Kati of Play Reports drew my name for Milestone 2 of the
 [Progression Blogwagon](https://theplayreports.com/posts/progression-blogwagon/).
-
-> "XP is a resource that can be invested in anything but yourself."
+The milestone prompt is _"Create supporting mechanics for the idea, "XP is a
+resource that can be invested in anything but yourself."_.
 
 It's time to pay my dues.
 
@@ -22,11 +24,15 @@ savings as is customary.
 We'll explore where else we can invest our XP, consider some prospects and their
 ROI.
 
-- _Investing_ implies we expect something back, it's not a charity. We’re not
+- _Investing_ implies we expect something back. It's not a charity. We’re not
   doing “grant 1 XP to another player” tipping culture either.
 - _Anything but yourself_ gives us a structure for our portfolio review: from
   the nearest and the most personal prospects, to the farthest and most
   encompassing.
+
+import { PrevListManicule } from "#components/PrevListManicule";
+
+<PrevListManicule />
 
 ## Investing in People
 
@@ -41,7 +47,7 @@ wins and some losses.
 At Loudmouth Looter &amp; Associates, the line always goes up, so we have
 something better than friendship.
 
-Team Synergy.
+### Team Synergy
 
 It’s a combination of
 [Bonds inserts](https://www.dungeon-world.com/relationships-and-leveling-up-your-bonds/)
@@ -61,11 +67,14 @@ and writing in a new one at the end of session.
 The new leadership changed their name to Relationships and introduced Bonds 2.0:
 sets of moves you get when you advance your Relationship deep enough.
 
-Here’s a brand new bond we’ve designed for all associates at Loudmouth Looter
-and Associates.
+<AssociatesCue client:load />
+
+[Here](#associates-bond)’s a brand new bond we’ve designed for the associates at
+Loudmouth Looter and Associates. As you see, it’s a collection of useful moves
+with a shared theme related to a relationship between two player characters.
 
 <aside className="before:border-none! min-[1100px]:-translate-y-32 xl:-translate-y-60">
-  <figure>
+  <figure id="associates-bond">
     ![The five moves of the Associates bond for Dungeon World
     2](./associates.webp)
     <figcaption className="text-base!">
@@ -74,9 +83,6 @@ and Associates.
     </figcaption>
   </figure>
 </aside>
-
-As you see, it’s a collection of useful moves with a shared theme related to a
-relationship between two player characters.
 
 Team Synergy splinters it into pieces to speed up the end of session procedure
 and maximize productivity.
@@ -95,7 +101,7 @@ team are deprecated and their use will be reported to HR.
 
 </Move>
 
-<aside>
+<aside class="md:translate-y-32">
   We should call this Symbolic Interactionist Progression, instead of Team
   Synergy, but George Herbert Mead is less legible than corporate-speak.
 </aside>
@@ -256,7 +262,7 @@ It is uncommon, but not unheard of, to send a second party to find out what
 happened with the first one. An enterprising group of adventurers can make it a
 business model.
 
-<Move isBaseMove class="[&_li]:block [&_li]:pl-7 [&_li]:-indent-7">
+<Compendium>
 
 #### Adventurers’ Insurance Company
 
@@ -274,7 +280,7 @@ business model.
       unidentified and possibly cursed magical item from the Company’s storage.
       This advancement can be bought multiple times.
 
-</Move>
+</Compendium>
 
 <aside>
   Disclaimer: Adventurers’ Insurance Company advancements have not been
