@@ -7,6 +7,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, envField } from "astro/config";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadEnv } from "vite";
 
 import { rehypePlugins, remarkPlugins } from "./src/build-time";
 import { recmaMdxExcerpt } from "./src/build-time/excerptPlugin";
@@ -16,6 +17,14 @@ import { SITE_URL } from "./src/lib/siteMeta";
 const __filename = fileURLToPath(import.meta.url);
 
 const __dirname = dirname(__filename);
+const commentsEnv = loadEnv(
+  process.env.NODE_ENV ?? "development",
+  __dirname,
+  "COMMENTS_DATABASE_",
+);
+const commentsConfigured = Boolean(
+  commentsEnv.COMMENTS_DATABASE_URL && commentsEnv.COMMENTS_DATABASE_AUTH_TOKEN,
+);
 
 const site = SITE_URL;
 const { hostname } = new URL(site);
@@ -94,6 +103,7 @@ export default defineConfig({
       noExternal: ["@fontsource/crimson-text"],
     },
     define: {
+      __COMMENTS_CONFIGURED__: JSON.stringify(commentsConfigured),
       "import.meta.env.PUBLIC_URL": JSON.stringify(makePublicURL()),
     },
   },
