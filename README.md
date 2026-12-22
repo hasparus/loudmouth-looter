@@ -75,3 +75,12 @@ Secrets required in GitHub Actions:
 | `VERCEL_TOKEN`      | Deploy gate (`HAS_VERCEL` condition) |
 | `VERCEL_ORG_ID`     | Vercel org                           |
 | `VERCEL_PROJECT_ID` | Vercel project                       |
+
+## Preview smoke test
+
+With the Vercel CLI signed in and Playwright Chromium installed, pass the unique
+Preview URL to `node .github/scripts/smoke-comments.mjs "$PREVIEW_URL"`. Supply
+the migrated disposable Turso database's `COMMENTS_DATABASE_URL` and
+`COMMENTS_DATABASE_AUTH_TOKEN` through the process environment. The smoke test
+checks the deployment and database before posting, then verifies persistence
+after reload and removes its test rows.

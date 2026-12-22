@@ -2,21 +2,12 @@
 import type { MDXInstance } from "astro";
 
 import PostLayout from "../layouts/PostLayout.astro";
-import { isPostRoutable } from "../lib/isPostVisible";
 import { mdxComponents } from "../lib/mdxComponents";
-import { routeParamOf } from "../lib/posts";
+import { routablePosts, routeParamOf } from "../lib/posts";
 import type { PostFrontmatter } from "../types";
 
 export const getStaticPaths = async () => {
-  const postModules = import.meta.glob<MDXInstance<PostFrontmatter>>(
-    "../../posts/**/*.mdx",
-    { eager: true },
-  );
-  const posts = Object.values(postModules).filter((post) =>
-    isPostRoutable(post.frontmatter, { isProd: import.meta.env.PROD }),
-  );
-
-  return posts.map((post) => {
+  return routablePosts.map((post) => {
     return {
       params: {
         path: routeParamOf(post.frontmatter),

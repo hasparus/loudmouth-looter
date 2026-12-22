@@ -76,6 +76,8 @@ bunxRun("vercel build", [
   ...(prod ? ["--prod"] : []),
 ]);
 
+await import("./package-comments.mjs");
+
 // 3. Deploy prebuilt artifacts. Capture stdout so we can extract the URL.
 const deployStdout = bunxRun(
   "vercel deploy",
