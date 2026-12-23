@@ -27,6 +27,7 @@ const { frontmatter, headings } = Astro.props;
 
 const { img, og } = await resolvePostImages(frontmatter, Astro.props.file);
 const socialCard = socialCardOf(frontmatter, og);
+const ImageWrapper = frontmatter.imgCaption ? "figure" : Fragment;
 const readingTime = frontmatter.readingTime;
 const date = new Date(frontmatter.date);
 const description = frontmatter.description || "";
@@ -70,7 +71,7 @@ const postSchema = blogPostingSchema({
       >
         {
           readingTime.minutes > 1 && (
-            <span class="all-small-caps text-neu-500 h-[1.5cap] shrink-0 text-sm font-medium tracking-wide tabular-nums">
+            <span class="all-small-caps text-neu-500 inline-flex h-[1.5cap] shrink-0 items-center text-sm leading-[1.3] font-medium tracking-wide tabular-nums">
               {readingTime.text}
             </span>
           )
@@ -81,7 +82,18 @@ const postSchema = blogPostingSchema({
         {frontmatter.title}
       </h1>
     </header>
-    {img && <Image alt="" src={img} format="webp" width={774} height={387} />}
+    {
+      img && (
+        <ImageWrapper>
+          <Image alt="" src={img} format="webp" width={774} height={387} />
+          {frontmatter.imgCaption && (
+            <figcaption class="text-center text-balance">
+              {frontmatter.imgCaption}
+            </figcaption>
+          )}
+        </ImageWrapper>
+      )
+    }
     <slot />
   </div>
   {

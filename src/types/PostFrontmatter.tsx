@@ -14,6 +14,7 @@ export interface PostFrontmatter {
   description?: string;
   /** Header image, relative (`./header.png`) or absolute. Also the default OG card background. */
   img?: string;
+  imgCaption?: string;
   /** The social card. Without `image`, `/api/og` generates one. */
   og?: {
     /** A ready-made Open Graph image, served as is. */
@@ -54,8 +55,7 @@ export interface PostFrontmatter {
   readingTime: ReadTimeResults;
   /** Tune the listing teaser. */
   excerpt?: {
-    /** Number of leading blocks shown. Defaults to 2. */
-    blocks?: number;
+    blocks?: number | number[];
   };
   /** Override whether this post accepts comments when the site enables them. */
   comments?: boolean;

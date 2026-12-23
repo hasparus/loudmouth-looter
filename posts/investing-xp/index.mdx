@@ -1,0 +1,498 @@
+---
+title: Investing XP in anything but yourself
+img: ./satire-on-tulip-mania.jpg
+imgCaption: '"Satire on Tulip Mania" by Jan Brueghel the Younger, 1640s'
+og:
+  image: ./satire-on-tulip-mania.jpg
+excerpt:
+  blocks: [0, 3, 4, 5]
+---
+
+import { Accomplishment } from "./Accomplishment";
+import { AssociatesCue } from "./AssociatesCue";
+import { Compendium } from "./Compendium";
+import { XPMarket } from "./XPMarket";
+
+Kati of Play Reports drew my name for Milestone 2 of the
+[Progression Blogwagon](https://theplayreports.com/posts/progression-blogwagon/).
+The milestone prompt is _"Create supporting mechanics for the idea, "XP is a
+resource that can be invested in anything but yourself."_.
+
+It's time to pay my dues.
+
+In my last post, I described "Learn and Grow", a procedure that makes what
+happened during the campaign affect your characters mechanically. You go through
+something in fiction, and then you pay up, spend XP to make it a part of your
+character sheet. You put a ring on it to make it official, depleting your
+savings as is customary.
+
+We'll explore where else we can invest our XP, consider some prospects and their
+ROI.
+
+- _Investing_ implies we expect something back. It's not a charity. We’re not
+  doing “grant 1 XP to another player” tipping culture either.
+- _Anything but yourself_ gives us a structure for our portfolio review: from
+  the nearest and the most personal prospects, to the farthest and most
+  encompassing.
+
+import { PrevListManicule } from "#components/PrevListManicule";
+
+<PrevListManicule />
+
+## Investing in People
+
+In
+[Falling for Your Friends](https://bearialgrounds.bearblog.dev/blog/anti-progression/),
+Tuck described a mechanic where the highest level player crosses something off
+their character sheet to make their friends succeed their rolls.
+
+Friendships have their ups and downs. They fluctuate like the stock market: some
+wins and some losses.
+
+At Loudmouth Looter &amp; Associates, the line always goes up, so we have
+something better than friendship.
+
+### Team Synergy
+
+It’s a combination of
+[Bonds inserts](https://www.dungeon-world.com/relationships-and-leveling-up-your-bonds/)
+from Dungeon World 2 and shout-outs (player awarded XP) which are hard to
+attribute.
+
+In past quarters, we already had a performance review at the end of every
+session. You’d give a colleague a shout-out for something you liked in their
+play, and you get 1 XP to spend later on your own character. I’d tell you what I
+enjoyed in the way you played your fighter, and obviously this qualified my
+wizard for promotion.
+
+Bonds in Dungeon World 1 are simple sentences describing your relation to
+another PC, like _“I stole something from X“_. You get 1 XP for resolving a Bond
+and writing in a new one at the end of session.
+
+The new leadership changed their name to Relationships and introduced Bonds 2.0:
+sets of moves you get when you advance your Relationship deep enough.
+
+<AssociatesCue client:load />
+
+[Here](#associates-bond)’s a brand new bond we’ve designed for the associates at
+Loudmouth Looter & Associates. As you see, it’s a collection of useful moves
+with a shared theme related to a relationship between two player characters.
+
+<aside className="before:border-none! min-[1100px]:-translate-y-32 xl:-translate-y-60">
+  <figure id="associates-bond">
+    ![The five moves of the Associates bond for Dungeon World
+    2](./associates.webp)
+    <figcaption className="text-base!">
+      You can grab the PDF on
+      [hasparus.itch.io/associates](https://hasparus.itch.io/associates)
+    </figcaption>
+  </figure>
+</aside>
+
+Team Synergy splinters it into pieces to speed up the end of session procedure
+and maximize productivity.
+
+<Move isBaseMove>
+
+### Team Synergy
+
+When the session ends, mention one thing your colleague did that you liked. If
+they own the win, they write it down as their Accomplishment. You and other
+colleagues are authorized to pay their level + 5 XP combined (inflation
+adjusted) to turn an Accomplishment into a Promotion.
+
+The mechanics which allowed you to advance your character sheet without your
+team are deprecated and their use will be reported to HR.
+
+</Move>
+
+<aside class="min-[1100px]:translate-y-32">
+  We should call this Symbolic Interactionist Progression, instead of Team
+  Synergy, but George Herbert Mead is less legible than corporate-speak.
+</aside>
+
+How do Accomplishments and Promotions affect the game? Bigly! But it’s out of
+scope for this marketing announcement.
+
+It’s similar to
+[Only on Paper’s Experiences](https://onlyonpaper.bearblog.dev/experience-and-loss/),
+a character sheet turned résumé system. However, in Team Synergy, you do not
+propose your own Experiences. Your Accomplishments are _shouted out_ to you by
+the team, you accept them or not, and then you backchannel and engage in a
+little quid-pro-quo to get the ones you like as Promotions.
+
+“Why would we complicate the leveling so much?” a reluctant customer might ask.
+The benefit is tangible and it smells like team spirit. Colleagues involved in
+each other's career growth form meaningful connections. Our data shows that
+they’re also 21% more likely to pay attention to each other's scenes.
+
+In past quarters, our associates had Relationships like:
+
+- _Rajul ALWAYS gets us into trouble! He can't control himself. (Depth IV)_
+- _Gnasher is a psychopath, but he cares about his goblins. It surprised me.
+  (Depth III)_
+
+Accompanied by Bond of Rivalry and Bond of Steel respectively. They were good
+for morale, and they caused some laughs, but we’re here for business.
+
+Each of these relationships could be rewritten as multiple Accomplishments and
+serve as a record of what happened during the past games. Without diving into
+session notes we don’t remember how Rajul got everybody into trouble. Team
+Synergy Accomplishments solve this!
+
+<aside>
+  4 and 3 Accomplishments respectively, as they received exactly this many
+  shout-outs before
+</aside>
+
+One of these Accomplishments could look like this:
+
+<Accomplishment recipient="Gnasher" from="Priscilla">
+  “Won back the goblins at the Old Lighthouse because he _cares_. Thanks to him
+  Rivet joined my crew.”
+</Accomplishment>
+
+And a Promotion made out of it could be called “True Leader of the Long-eared”,
+with whatever mechanical effect fits your game, a move, a +1 to a roll, or an
+extra die added to the pool, or something else. Whatever works.
+
+The campaign we sourced our examples from has Dungeon World 2 Bonds &amp;
+Relationships and separate
+[Learn and Grow](https://lol.haspar.us/learn-and-grow) diegetic leveling at the
+same time, because it was kitbashed by our R&amp;D department. Like any other
+established company, Loudmouth Looter &amp; Associates runs on legacy software
+and duct tape.
+
+What if your team is not as cohesive as ours? We can deliver some fitting
+solutions for PvP-based environments.
+
+<Move isBaseMove>
+
+### Competitive Compensation
+
+When **_you go against another player character_**, don’t roll. Offer them XP to
+take a loss, or ask for XP if you’d rather lose. They may counter with more XP,
+an alternative outcome, or both.
+
+If you can’t settle, the GM will introduce an unwelcome interruption.
+
+</Move>
+
+<aside>
+  PvP in roleplaying games is tricky. We’d usually prefer “Character vs
+  Character” with Players staying aligned. Maybe this corporate-flavored
+  alternative helps keep everyone happy?
+</aside>
+
+This creates a way for player-to-player XP transfer. Wanna help out Dave who
+missed the last two sessions? Make drama.
+
+## Investing in the Company
+
+Blades in the Dark popularized the group playbook with its own XP track. There
+were many games before where the group had their own identity, but Blades makes
+its Crew a legal entity… or illegal entity. With its own XP and triggers to
+generate it, Rep and Coin, our joint venture has its own progression separate
+from player characters' XP.
+
+The PCs invest their Coin into the Tier advancement, and each crew advance gives
+PCs Tier+2 Stash, like a criminal 401k.
+
+Let’s consider how to invest in the company though, like co-founders, not
+employees, putting our own hard-earned XP for the common good.
+
+### Profit Sharing: Hunter Cell Tactics
+
+In Hunter: The Vigil the cell earns Practical Experience and the hunters may
+distribute it for individual advancement like dividends or reinvest it into
+shared Tactics.
+
+### Starforged Ship Modules
+
+Ironsworn: Starforged is a great example of investing in the Company. Player
+Characters buy ship Modules the same way they buy any other assets. You buy them
+for 3 XP and upgrade for 2 XP. Coming to work like “Hey guys, I got us a new
+Medbay and upgraded the Heavy Cannons” is a sure way to earn respect among
+colleagues.
+
+Let’s try to design some of our own small mechanics in this vein: Standard
+Operating Procedures for OSR and Sweat Equity for PbtA.
+
+<Move isBaseMove>
+
+### Standard Operating Procedures (OSR)
+
+Pay XP collectively to **_establish one of the things you’ve been successfully
+doing together_** as an SOP. Give it a name and agree with the Referee on its
+benefits. From now on, any adventurers and hirelings in your employ follow it
+and enjoy its benefits.
+
+Your first SOP costs 1000 XP, due to bureaucratic overhead; establishing
+subsequent ones costs a sum of all previous SOP costs.
+
+</Move>
+
+Example SOPs:
+
+- **Ten-Foot Pole:** We always probe ahead without slowing down or spending
+  additional exploration turns. Mundane traps are discovered automatically.
+
+- **Room Service:** Before rest, we always make an ordinary dungeon room
+  defensible enough. Wandering monsters make noise and are slowed down before
+  entering.
+- **Nonverbal Communication:** We can communicate anything you’d say in a single
+  sentence through hand signals.
+- **Load Balancing:** When we carry a bulky object together it counts at half of
+  its encumbrance.
+
+<Move isBaseMove>
+
+### Sweat Equity (PbtA)
+
+When multiple player characters **_pool their XP to purchase a company
+advancement_**, spend 8 plus twice your Company Level (e.g. 10, 12, 14), add it
+to your Company Sheet and increase the Company Level by 1.
+
+</Move>
+
+Sweat Equity could be used on-demand like Standard Operating Procedure, but it
+also opens a way to offer pre-packaged, market-tested Company Playbooks that
+convey some story or genre we’re envisioning.
+
+It is uncommon, but not unheard of, to send a second party to find out what
+happened with the first one. An enterprising group of adventurers can make it a
+business model.
+
+<Compendium>
+
+#### Adventurers’ Insurance Company
+
+- [ ] **Actuarial Tables** When you enter a dungeon, you may ask the GM what the
+      most common causes of death and most common locations of these deaths in
+      there are. They must answer truthfully.
+- [ ] **Claims Investigation** You can Speak with Dead if they were insured with
+      the Company.
+- [ ] **Emergency Assistance** Before departing, specify an itinerary. The
+      Company will send a rescue party if you fail to return on time.
+- [ ] **Occupational Safety** Provided an artificer, a few weeks, and a specimen
+      of an occupational hazard, the Company develops protective equipment
+      against it.
+- [ ] **Hazardous Materials Depot** Before departing, the party may borrow an
+      unidentified and possibly cursed magical item from the Company’s storage.
+      This advancement can be bought multiple times.
+
+</Compendium>
+
+<aside class="before:border-none! min-[1100px]:translate-y-8">
+  Disclaimer: Adventurers’ Insurance Company advancements have not been
+  playtested. They have been included to serve as an example, and because we in
+  Loudmouth Looter &amp; Associates treat our commitments seriously, including
+  the commitment to the bit.
+</aside>
+
+### Upsides of Investing in the Company
+
+_“Why would I spend my hard-earned XP_ _to make the group stronger?"_ an
+adventurer may ask.
+
+Investing in the company lowers the cost of losing a character in combat or
+simply growing bored of it.
+
+Transferring all of your levels and XP into a new character may feel unearned.
+Retiring a character may often be a great bit in the story. Switching between
+two characters every other session is also a fair way to enjoy the hobby,
+although uncommon.
+
+In all these cases, having a shared company character sheet keeps your
+investment. Better still, it reinforces a story in which a group gets better at
+working together, and has a reason to stay together despite internal conflicts.
+
+### Stock Buybacks
+
+Loudmouth Looter &amp; Associates invites the talented reader to send us the
+mechanics they devised in comments at the bottom of the post, through
+webmentions, [Bluesky](https://bsky.app/profile/haspar.us) or
+[email](mailto:hasparus@gmail.com). Unless you can’t ;)
+
+<aside>
+
+I really wanted to make a mechanic based on stock buybacks, but I can’t.  
+I declare joke bankruptcy. Something with NPCs that help you for shares in your
+Adventuring Company, these shares give them the right to your loot and later
+you’d buy their shares back for XP? Maybe? idk.
+
+</aside>
+
+Let’s continue.
+
+## r/BaldursBets: Investing in the Market
+
+Who cares about relationships and collective ownership? Let us consider a set of
+profitable mechanics for collaborative worldbuilding. Risk, imperfect info and
+perverse incentives are _fun_. Let’s get our blood and XP flowing in the church
+with the casino attached.
+
+<figure className="mx-auto w-full">
+  ![stonks meme: a businessman that might be a human in front of a rising stock
+  chart](https://imagedelivery.net/41Wmoz_8qKeh8exCMJyKIg/user_3JQHsKfuk26Ec2T2mZUop4Q06hC-im_01mafq8a3terwsp1fxrbe5xdjn/public)
+</figure>
+
+### ~~Venture~~ Villain Capital
+
+Investing means committing something in hope of a future benefit.
+
+You could buy that magical weapon, the castle and the secret laboratory in the
+dungeons below for money.
+
+Or… you can buy them for your favorite villain for XP. Invest early, let them
+enchant it and furnish it. Then you defeat the villain and take their stuff.
+Profit! Or overinvest and get TPKed. Isn’t it great?
+
+### Gacha Goons
+
+When you announce you’re recruiting a hireling, spend N XP and roll 1d100 for a
+recruitment banner.
+
+- Recruitment banners are a metacurrency and can be held until needed.
+
+- Pity system: Every 10th recruitment guarantees an Epic at least.
+- Rate-ups: Improving your relationship with a faction increases the probability
+  of recruiting its members. The pools will evolve during the campaign.
+- Limited banners: Recruit deserters during sieges and after battles. Recruit
+  fae during the equinox.
+- Duplicates: Recruit the same named NPC again to upgrade their abilities.
+
+Your hirelings still expect wages or have other costs. They still have ambitions
+and they can be lost during the game.
+
+Example table below. You’ll probably want your own.
+
+<div className="[&_td]:align-top [&_td:not(:last-child)]:whitespace-pre [&_td:nth-child(2)]:font-semibold">
+
+| d100  | Rarity                                                                | Examples                                                                               |
+| ----- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| 01–50 | Common                                                                | Dockworker, cook, mudlark, ratcatcher                                                  |
+| 51–85 | <span className="text-link-600 dark:text-link-400">Rare</span>        | Locksmith, alchemist, beastkin deserter, surgeon                                       |
+| 86–97 | <span className="text-[#a038ef] dark:text-[#c084fc]">Epic</span>      | Knight, poison taster, Brakka Brightscale (cleric, Gnasher’s ex), Zik the Rooster      |
+| 98–00 | <span className="text-[#db7600] dark:text-[#ffa726]">Legendary</span> | Claimant to the throne, retired PC, minor deity, Red Sorcerer’s disgruntled apprentice |
+
+</div>
+
+### Prediction Markets
+
+When _you want to open a prediction market,_ message your GM in private,
+defining the yes/no question with unambiguous resolution and its deadline. Your
+bet of XP against a resolution is called a position.
+
+Winners split the pot in proportion to their bets. XP is rounded down and the
+remainder is carried over to the next market.
+
+The GM provides initial liquidity by taking the opposite position, but its size
+is at their discretion. They’re not allowed to modify the position, as that
+would be insider trading. GM’s net winnings disappear from circulation or get
+invested in antagonists.
+
+Betting is closed at an appropriate moment, e.g. at session start if the
+deadline is this session, or a few sessions before an important large-scale
+event.
+
+Positions are transferable and players can sell them to each other upon
+acquisition of information that modifies their convictions.
+
+Bets can be made under a pseudonym.
+
+Players can speculate on unresolved questions in the campaign, which
+incentivizes paying attention.
+
+Players are also allowed to speculate on events they can influence.
+
+<aside>
+  like the (alleged) [hair dryer guy at Charles de Gaulle
+  airport](https://www.independent.co.uk/news/world/europe/hair-dryer-bet-polymarket-france-police-b2963620.html)
+</aside>
+
+Examples from our associates:
+
+<aside className="min-[1100px]:translate-y-16">
+  I had to show them screenshots of Polymarket, bless their pure and gentle
+  hearts.
+</aside>
+
+<div className="grid gap-4 sm:grid-cols-2">
+  <XPMarket
+    positions={[
+      ["Priscilla", true, 2],
+      ["GM", false, 2],
+      ["Anonymous", false, 1],
+    ]}
+  >
+    Will Priscilla get in trouble because of the fancy fabric next session?
+  </XPMarket>
+  <XPMarket
+    positions={[
+      ["0x6047", false, 2],
+      ["GM", true, 2],
+      ["0xf0319", true, 3],
+    ]}
+  >
+    Will Gnasher drop to 0 HP **again** before Starcourt is liberated?
+  </XPMarket>
+</div>
+
+### Projected Returns
+
+- **XP Prediction Markets** give the GM a live poll of what players expect and
+  find interesting, and give the players goals to pursue, i.e. a market to
+  manipulate. Potentially inflationary, yet the GM is the sovereign XP issuer,
+  so we needn’t worry.
+- **Gacha Goons** is a standard random table. We keep it visible to align
+  players' knowledge with characters' knowledge. Quickly commenting that we’re
+  updating the table of hirelings expedites exposition.
+- **Villain Capital** makes us 100% more connected to the antagonists and makes
+  the antagonists themselves more flavorful.
+
+Last but not least, including tiny silly mechanics in your campaign can make it
+funnier. Great games are often composed of smaller games.
+
+## XP-AID: The World and the Campaign
+
+Investing in the world and even in the campaign itself has some precedent, and
+completes our scale of investment prospects from the closest to furthest from
+the player characters.
+
+There’s quite a lot of prior art on investing XP in the world, but without the
+casino aspect. One might invest even in novel instruments like changing the GM
+or the system.
+
+Accordingly, we won’t be expanding on them and we invite the reader to do their
+own due diligence.
+
+- [Level Up Everyone and Everything](https://www.prismaticwasteland.com/blog/level-up-everyone-and-everything)
+  by Prismatic Wasteland
+- Underground (1993) Parameters:
+  [https://bluestwave.com/blog.php?l=35](https://bluestwave.com/blog.php?l=35)
+- “[Apocalypse World: Burned Over](https://lumpley.games/burnedover/)” and its
+  Gamechangers
+- [10 Years Later: a gamechanger for Apocalypse World](https://githyankidiaspora.com/2026/05/10/10-years-later-a-gamechanger-for-apocalypse-world-burned-over/)
+- [GURPS Power-Ups 5: Impulse Buys](https://www.sjgames.com/gurps/books/power-ups/power-ups5/)
+- [Marvel Plot Points: Pet Avengers Unlockables](https://marvelplotpoints.com/2012/07/21/pet-avengers-unlockables/)
+- Yazeba’s Bed and Breakfast, its Nooks and Mementos unlocking further book
+  content
+  ([Yazeba’s Bed &amp; Breakfast Crowdfunding Review](https://cannibalhalflinggaming.com/2022/03/29/yazebas-bed-breakfast-review/))
+
+- Monsterhearts Season Advances (on first page of
+  [Reference Sheets](https://buriedwithoutceremony.com/wp-content/uploads/2017/01/monsterhearts-reference-sheets.pdf))
+
+The ROI is evident in most of these mechanics. For the rest, we point to the
+benefits of soft power.
+
+---
+
+## Investing in the Hobby
+
+Posts submitted to
+[Kati’s Progression Blogwagon](https://theplayreports.com/posts/progression-blogwagon/)
+contribute authors’ experience (1 XP of it) to a collective XP track to unlock
+creative challenges for randomly selected participants. Maybe you're next?
+
+May your investments bring profit.
