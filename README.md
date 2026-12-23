@@ -81,7 +81,9 @@ Production to enable comments. Use the URL Turso gives you: `turso://` for
 Turso Database or `libsql://` for libSQL. The deployment workflow applies
 pending [migrations](./migrations/) before publishing the build.
 
-For outbound Webmentions, set the same two values as GitHub Actions secrets.
+Set the same two values as GitHub Actions secrets. Production migrations
+need the token because Vercel redacts sensitive values on pull. Outbound
+Webmentions use both secrets.
 
 ## Preview smoke test
 
