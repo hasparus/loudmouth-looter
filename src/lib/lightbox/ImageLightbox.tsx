@@ -273,9 +273,7 @@ export function ImageLightbox() {
 
       trigger.setAttribute("aria-haspopup", "dialog");
       trigger.setAttribute("aria-expanded", "false");
-      const figcaption = trigger
-        .closest("figure")
-        ?.querySelector("figcaption");
+      const figcaption = trigger.closest("figure")?.querySelector("figcaption");
       const caption = figcaption?.textContent?.trim()
         ? [...figcaption.childNodes].map((node) => node.cloneNode(true))
         : [document.createTextNode(thumbnail.alt)];
