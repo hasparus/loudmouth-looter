@@ -111,6 +111,7 @@ jobs:
           --prod
         env:
           OG_IMAGE_SECRET: ${{ secrets.OG_IMAGE_SECRET }}
+          COMMENTS_DATABASE_AUTH_TOKEN: ${{ secrets.COMMENTS_DATABASE_AUTH_TOKEN }}
 
       - name: Deploy Preview to Vercel
         if: ${{ env.HAS_VERCEL == 'true' && env.IS_PR_RUN == 'true' && env.IS_TRUSTED == 'true' }}
