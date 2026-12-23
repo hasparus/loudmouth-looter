@@ -5,7 +5,6 @@ html {
 }
 
 a[href],
-button,
 summary,
 label,
 select,
@@ -30,6 +29,10 @@ input:is(
 [role="tab"],
 [onclick] {
   @apply cursor-pointer;
+}
+
+button {
+  cursor: pointer;
 }
 
 input:is(

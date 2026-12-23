@@ -48,7 +48,13 @@ export default [
 
   {
     files: ["src/**/*.ts"],
-    ignores: ["**/*.d.ts", "**/*.xml.ts", "**/*.txt.ts", "**/*.md.ts"],
+    ignores: [
+      "**/*.d.ts",
+      "**/*.xml.ts",
+      "**/*.txt.ts",
+      "**/*.md.ts",
+      "src/pages/**/*.json.ts",
+    ],
     plugins: { "check-file": checkFile },
     rules: {
       "check-file/filename-blocklist": ["error", { "**/*.ts": "*.tsx" }],

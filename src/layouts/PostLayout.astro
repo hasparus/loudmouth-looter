@@ -1,6 +1,9 @@
 ---
 import type { MarkdownHeading, MDXInstance } from "astro";
 
+import { discussionPosts } from "../lib/comments/postCatalog";
+import { articleUrl } from "../lib/comments/urls";
+import { SITE_URL } from "../lib/siteMeta";
 import { ImageLightbox } from "../lib/lightbox/ImageLightbox";
 import { socialCardOf } from "../lib/ogImage";
 import { resolvePostImages } from "../lib/postImages";
@@ -28,9 +31,13 @@ const readingTime = frontmatter.readingTime;
 const date = new Date(frontmatter.date);
 const description = frontmatter.description || "";
 
-const canonical = Astro.site
-  ? new URL(Astro.url.pathname, Astro.site).href
-  : Astro.url.pathname;
+const canonical = articleUrl(SITE_URL, frontmatter.path);
+const discussion = discussionPosts.get(frontmatter.path);
+const commentsModule =
+  __COMMENTS_CONFIGURED__ && discussion?.acceptsComments
+    ? await import("./PostDiscussion.astro")
+    : undefined;
+const PostDiscussion = commentsModule?.default;
 
 // TODO(downstream): set author (Person/Organization) per site.
 const postSchema = blogPostingSchema({
@@ -48,7 +55,15 @@ const postSchema = blogPostingSchema({
   ogType="article"
 >
   <JsonLd data={postSchema} slot="head" />
-  <div class="zaduma-prose zaduma-prose-grid py-4">
+  {
+    discussion?.acceptsComments && (
+      <link slot="head" rel="webmention" href="/api/webmention" />
+    )
+  }
+  <div
+    class="zaduma-prose zaduma-prose-grid py-4"
+    data-webmention-content={discussion?.sendsWebmentions ? "" : undefined}
+  >
     <header>
       <div
         class="text-neu-600 dark:text-neu-400 flex items-center justify-between"
@@ -69,6 +84,11 @@ const postSchema = blogPostingSchema({
     {img && <Image alt="" src={img} format="webp" width={774} height={387} />}
     <slot />
   </div>
+  {
+    PostDiscussion && (
+      <PostDiscussion postPath={frontmatter.path} canonical={canonical} />
+    )
+  }
   <ImageLightbox client:load />
   <TableOfContents headings={headings} />
 </BaseLayout>

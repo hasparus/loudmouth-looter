@@ -1,0 +1,4 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@reference "../../global-styles/base.css";
+@source "./*.tsx";

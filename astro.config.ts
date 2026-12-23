@@ -7,17 +7,27 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, envField } from "astro/config";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadEnv } from "vite";
 
 import { rehypePlugins, remarkPlugins } from "./src/build-time";
 import { recmaMdxExcerpt } from "./src/build-time/excerptPlugin";
 import { getHiddenPostPaths } from "./src/build-time/hiddenPostPaths";
+import { SITE_URL } from "./src/lib/siteMeta";
 
 const __filename = fileURLToPath(import.meta.url);
 
 const __dirname = dirname(__filename);
+const commentsEnv = loadEnv(
+  process.env.NODE_ENV ?? "development",
+  __dirname,
+  "COMMENTS_DATABASE_",
+);
+const commentsConfigured = Boolean(
+  commentsEnv.COMMENTS_DATABASE_URL && commentsEnv.COMMENTS_DATABASE_AUTH_TOKEN,
+);
 
-const hostname = "lol.haspar.us";
-const site = `https://${hostname}/`;
+const site = SITE_URL;
+const { hostname } = new URL(site);
 
 const stripTrailingSlash = (path: string) => path.replace(/\/+$/, "") || "/";
 
@@ -30,6 +40,16 @@ export default defineConfig({
   site,
   env: {
     schema: {
+      COMMENTS_DATABASE_URL: envField.string({
+        context: "server",
+        access: "secret",
+        optional: true,
+      }),
+      COMMENTS_DATABASE_AUTH_TOKEN: envField.string({
+        context: "server",
+        access: "secret",
+        optional: true,
+      }),
       OG_IMAGE_SECRET: envField.string({
         context: "server",
         access: "secret",
@@ -83,6 +103,7 @@ export default defineConfig({
       noExternal: ["@fontsource/crimson-text"],
     },
     define: {
+      __COMMENTS_CONFIGURED__: JSON.stringify(commentsConfigured),
       "import.meta.env.PUBLIC_URL": JSON.stringify(makePublicURL()),
     },
   },
@@ -97,7 +118,7 @@ function makePublicURL() {
   }
 
   // If the site is built on vercel, we can just use VERCEL_URL.
-  if (VERCEL_URL) return VERCEL_URL;
+  if (VERCEL_URL) return `https://${VERCEL_URL}/`;
 
   if (!DEPLOYMENT_ALIAS) {
     // If there's no DEPLOYMENT_ALIAS nor VERCEL_URL, we assume we're building locally.
