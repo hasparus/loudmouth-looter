@@ -77,8 +77,11 @@ Secrets required in GitHub Actions:
 | `VERCEL_PROJECT_ID` | Vercel project                       |
 
 Set both `COMMENTS_DATABASE_URL` and `COMMENTS_DATABASE_AUTH_TOKEN` in Vercel
-Production to enable comments. The deployment workflow applies pending
-[migrations](./migrations/) before publishing the build.
+Production to enable comments. Use the URL Turso gives you: `turso://` for
+Turso Database or `libsql://` for libSQL. The deployment workflow applies
+pending [migrations](./migrations/) before publishing the build.
+
+For outbound Webmentions, set the same two values as GitHub Actions secrets.
 
 ## Preview smoke test
 
