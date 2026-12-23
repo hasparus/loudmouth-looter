@@ -4,6 +4,7 @@ excerpt:
   blocks: [0, 1, 3, 4, 5]
 ---
 
+import { Accomplishment } from "./Accomplishment";
 import { AssociatesCue } from "./AssociatesCue";
 import { Compendium } from "./Compendium";
 import { XPMarket } from "./XPMarket";
@@ -142,14 +143,10 @@ Synergy Accomplishments solve this!
 
 One of these Accomplishments could look like this:
 
-/ begin accomplishment
-
-> Gnasher:
->
-> - “Won back the goblins at the Old Lighthouse because he _cares_. Thanks to
->   him Rivet joined my crew.” \~Priscilla
-
-/ end accomplishment
+<Accomplishment recipient="Gnasher" from="Priscilla">
+  “Won back the goblins at the Old Lighthouse because he _cares_. Thanks to him
+  Rivet joined my crew.”
+</Accomplishment>
 
 And a Promotion made out of it could be called “True Leader of the Long-eared”,
 with whatever mechanical effect fits your game, a move, a +1 to a roll, or an
@@ -266,23 +263,23 @@ business model.
 
 #### Adventurers’ Insurance Company
 
-- [ ] **Actuarial Tables:** When you enter a dungeon, you may ask the GM what
-      the most common causes of death and most common locations of these deaths
-      in there are. They must answer truthfully.
-- [ ] **Claims Investigation:** You can Speak with Dead if they were insured
-      with the Company.
-- [ ] **Emergency Assistance:** Before departing, specify an itinerary. The
+- [ ] **Actuarial Tables** When you enter a dungeon, you may ask the GM what the
+      most common causes of death and most common locations of these deaths in
+      there are. They must answer truthfully.
+- [ ] **Claims Investigation** You can Speak with Dead if they were insured with
+      the Company.
+- [ ] **Emergency Assistance** Before departing, specify an itinerary. The
       Company will send a rescue party if you fail to return on time.
-- [ ] **Occupational Safety:** Provided an artificer, a few weeks, and a
-      specimen of an occupational hazard, the Company develops protective
-      equipment against it.
-- [ ] **Hazardous Materials Depot:** Before departing, the party may borrow an
+- [ ] **Occupational Safety** Provided an artificer, a few weeks, and a specimen
+      of an occupational hazard, the Company develops protective equipment
+      against it.
+- [ ] **Hazardous Materials Depot** Before departing, the party may borrow an
       unidentified and possibly cursed magical item from the Company’s storage.
       This advancement can be bought multiple times.
 
 </Compendium>
 
-<aside>
+<aside class="md:translate-y-8">
   Disclaimer: Adventurers’ Insurance Company advancements have not been
   playtested. They have been included to serve as an example, and because we in
   Loudmouth Looter &amp; Associates treat our commitments seriously, including
@@ -294,17 +291,17 @@ business model.
 _“Why would I spend my hard-earned XP_ _to make the group stronger?"_ an
 adventurer may ask.
 
-It lowers the cost of losing a character in combat or simply growing bored of
-it.
+Investing in the company lowers the cost of losing a character in combat or
+simply growing bored of it.
 
 Transferring all of your levels and XP into a new character may feel unearned.
 Retiring a character may often be a great bit in the story. Switching between
 two characters every other session is also a fair way to enjoy the hobby,
 although uncommon.
 
-Having a shared company character sheet helps here. On top of that, it
-reinforces a story in which a group gets better at working together, and has a
-reason to stay together despite internal conflicts.
+In all these cases, having a shared company character sheet keeps your
+investment. Better still, it reinforces a story in which a group gets better at
+working together, and has a reason to stay together despite internal conflicts.
 
 ### Stock Buybacks
 
@@ -331,7 +328,10 @@ profitable mechanics for collaborative worldbuilding. Risk, imperfect info and
 perverse incentives are _fun_. Let’s get our blood and XP flowing in the church
 with the casino attached.
 
-![Stonks: a businessman in front of a rising stock chart](https://imagedelivery.net/41Wmoz_8qKeh8exCMJyKIg/user_3JQHsKfuk26Ec2T2mZUop4Q06hC-im_01mafq8a3terwsp1fxrbe5xdjn/public)
+<figure className="mx-auto w-full">
+  ![stonks meme: a businessman that might be a human in front of a rising stock
+  chart](https://imagedelivery.net/41Wmoz_8qKeh8exCMJyKIg/user_3JQHsKfuk26Ec2T2mZUop4Q06hC-im_01mafq8a3terwsp1fxrbe5xdjn/public)
+</figure>
 
 ### ~~Venture~~ Villain Capital
 
@@ -428,29 +428,27 @@ Examples from our associates:
     positions={[
       ["0x6047", false, 2],
       ["GM", true, 2],
-      ["0xf0319", true, 1],
+      ["0xf0319", true, 3],
     ]}
   >
     Will Gnasher drop to 0 HP **again** before Starcourt is liberated?
   </XPMarket>
 </div>
 
----
+### Projected Returns
 
-Projected returns:
-
-- XP Prediction Markets can give the GM a live poll of what players expect and
+- **XP Prediction Markets** give the GM a live poll of what players expect and
   find interesting, and give the players goals to pursue, i.e. a market to
-  manipulate. Potentially inflationary, yet the GM is the sovereign XP issuer,
+  manipulate. Potentially inflationary, but the GM is the sovereign XP issuer,
   so we needn’t worry.
-- Gacha Goons is a standard random table. We keep it visible to align players'
-  knowledge with characters' knowledge. Quickly commenting that we’re updating
-  the table of hirelings can expedite exposition.
-- Villain Capital makes us 100% more connected to the antagonists and makes the
-  antagonists themselves more flavorful.
+- **Gacha Goons** is a standard random table. We keep it visible to align
+  players' knowledge with characters' knowledge. Quickly commenting that we’re
+  updating the table of hirelings expedites exposition.
+- **Villain Capital** makes us 100% more connected to the antagonists and makes
+  the antagonists themselves more flavorful.
 
-Last but not least, including tiny silly mechanics in your campaign can make it
-funnier, a bit less serious. Great games are often composed of smaller games.
+Last but not least, including tiny silly mechanics in your campaign can just
+make it funnier. Great games are often composed of smaller games.
 
 ## XP-AID: The World and the Campaign
 
@@ -460,9 +458,9 @@ the player characters.
 
 There’s quite a lot of prior art on investing XP in the world, but without the
 casino aspect. One might invest even in novel instruments like changing the GM
-or the system!
+or the system.
 
-Thus, we won’t be expanding on them and invite the reader to do their own due
+Thus, we won’t be expanding on them and we invite the reader to do their own due
 diligence.
 
 - [Level Up Everyone and Everything](https://www.prismaticwasteland.com/blog/level-up-everyone-and-everything)
@@ -481,7 +479,7 @@ diligence.
 - Monsterhearts Season Advances (on first page of
   [Reference Sheets](https://buriedwithoutceremony.com/wp-content/uploads/2017/01/monsterhearts-reference-sheets.pdf))
 
-If there’s no evident ROI in some of these mechanics, we advise remembering the
+The ROI is evident in most of these mechanics. For the rest, we point to the
 benefits of soft power.
 
 ---

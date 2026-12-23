@@ -204,19 +204,18 @@
      .contains-task-list) show only the checkbox. Global + content-based so it
      never depends on a CSS-module hash landing on the same element. */
   .zaduma-prose ul:not(.contains-task-list) > li {
+    position: relative;
     padding-left: 1.5em;
   }
 
   .zaduma-prose ul:not(.contains-task-list) > li::before {
     content: "◈";
     @apply text-neu-500/80;
-    display: inline-block;
-    width: 1.5em;
-    margin-left: -1.5em;
-    padding-right: 0.5em;
-    text-align: right;
-    position: relative;
+    position: absolute;
     top: 0.06em;
+    left: 0;
+    width: 1em;
+    text-align: right;
   }
 
   html.dark .zaduma-prose ul:not(.contains-task-list) > li::before {
