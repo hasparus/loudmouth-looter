@@ -14,6 +14,7 @@ export interface PostFrontmatter {
   description?: string;
   /** Header image, relative (`./header.png`) or absolute. Also the default OG card background. */
   img?: string;
+  imgCaption?: string;
   /** The social card. Without `image`, `/api/og` generates one. */
   og?: {
     /** A ready-made Open Graph image, served as is. */
