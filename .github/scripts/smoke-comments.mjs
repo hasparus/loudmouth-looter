@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 
 import { chromium } from "@playwright/test";
 
-import { createCommentsClient } from "../../src/server/comments/client.mjs";
+import { createCommentsClient } from "../../src/server/comments/client.mts";
 
 const project = "loudmouth-looter";
 const post = "/learn-and-grow";
