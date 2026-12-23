@@ -363,14 +363,14 @@ and they can be lost during the game.
 
 Example table below. You’ll probably want your own.
 
-<div className="[&_td:not(:last-child)]:whitespace-pre">
+<div className="[&_td]:align-top [&_td:not(:last-child)]:whitespace-pre [&_td:nth-child(2)]:font-semibold">
 
-| d100  | Rarity         | Examples                                                                               |
-| ----- | -------------- | -------------------------------------------------------------------------------------- |
-| 01–50 | ★ Common       | Dockworker, cook, mudlark, ratcatcher                                                  |
-| 51–85 | ★★ Rare        | Locksmith, alchemist, beastkin deserter, surgeon                                       |
-| 86–97 | ★★★ Epic       | Knight, poison taster, Brakka Brightscale (cleric, Gnasher’s ex), Zik the Rooster      |
-| 98–00 | ★★★★ Legendary | Claimant to the throne, retired PC, minor deity, Red Sorcerer’s disgruntled apprentice |
+| d100  | Rarity                                                                | Examples                                                                               |
+| ----- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| 01–50 | Common                                                                | Dockworker, cook, mudlark, ratcatcher                                                  |
+| 51–85 | <span className="text-link-600 dark:text-link-400">Rare</span>        | Locksmith, alchemist, beastkin deserter, surgeon                                       |
+| 86–97 | <span className="text-[#a038ef] dark:text-[#c084fc]">Epic</span>      | Knight, poison taster, Brakka Brightscale (cleric, Gnasher’s ex), Zik the Rooster      |
+| 98–00 | <span className="text-[#db7600] dark:text-[#ffa726]">Legendary</span> | Claimant to the throne, retired PC, minor deity, Red Sorcerer’s disgruntled apprentice |
 
 </div>
 
