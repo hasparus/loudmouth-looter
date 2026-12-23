@@ -17,7 +17,7 @@ export function AssociatesCue() {
         event.ctrlKey ||
         event.shiftKey ||
         event.altKey ||
-        !matchMedia("(min-width: 768px)").matches ||
+        !matchMedia("(min-width: 1100px)").matches ||
         matchMedia("(prefers-reduced-motion: reduce)").matches
       )
         return;
