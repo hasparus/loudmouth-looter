@@ -200,7 +200,7 @@ export function CommandsPalette(props: {
         <span class="text-accent-700 dark:text-accent-400">❦</span>
         <span class="h-px flex-1 bg-current" />
       </div>
-      <CommandList class="overflow-scroll p-2">
+      <CommandList class="overflow-x-hidden overflow-y-auto p-2">
         <Switch
           fallback={
             <>
